@@ -514,6 +514,11 @@
 .zsc_stepper button { width: 24px; height: 24px; border: 0; background: #1c1c1f; color: #d8d8dc; font-size: 14px; }
 .zsc_stepper span { width: 30px; font-size: 12px; text-align: center; }
 
+body[data-page="cart"] .zsc_tabbar,
+body[data-page="detail"] .zsc_tabbar { display: none; }
+
+body[data-page="cart"] .zsc_cart_bar { bottom: 0; }
+
 .zsc_cart_bar {
   position: fixed;
   left: 50%;
