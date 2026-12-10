@@ -104,5 +104,12 @@
 - 提示词：管理员登录页面也加入
 - 执行：将管理员登录从后台弹窗拆分为独立页面 admin_login.html，新增 zsc_admin_login.js（登录校验、Token 保存、已登录自动跳转）；admin.html 移除登录遮罩，未登录或 401 时重定向到登录页，退出登录清除令牌并回到登录页；首页页脚增加“管理员登录”入口，新增站点 favicon 消除 404；报告新增 2.1.7 管理员登录页截图与说明、表 2-1 第 14 行，并同步更新目录树、后台说明与图号；浏览器验证未登录拦截、登录跳转、退出跳转均通过且控制台无报错。
 
+## 2026-12-10 13:53:00
+
+- 模型：DeepSeek-V4.1-Flash
+- 提示词：需要外网能够访问的网址一并推送到GitHub上
+- 执行：使用 cloudflared Quick Tunnel 将本地 8601 服务映射为公网地址 https://nickname-tony-worthy-grab.trycloudflare.com ，验证 /api/health 与 admin_login.html 均可公网访问；在 README 增加“在线访问（临时演示）”章节，说明地址、演示账号与有效条件，并提交推送到 GitHub。
+
+
 
 

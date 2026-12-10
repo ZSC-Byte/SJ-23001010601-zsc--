@@ -10,6 +10,13 @@
 
 本项目模仿京东 App 移动端，使用原生 HTML5 / CSS3 / JavaScript 实现前台 13 个页面、1 个独立的管理员登录页与 1 个后台管理页，并通过 Node.js + Express 中间层提供数据接口；前台商品、购物车、地址、订单均已接入后端接口；后台管理提供管理员登录、仪表盘图表以及商品、分类、用户、订单管理与商品图片上传；同时接入硅基流动大语言模型实现 AI 导购与商品 AI 全网评。
 
+## 在线访问（临时演示）
+
+- 前台首页：https://nickname-tony-worthy-grab.trycloudflare.com/index.html
+- 管理员登录：https://nickname-tony-worthy-grab.trycloudflare.com/admin_login.html（账号 admin / admin123）
+- 有效条件：本机已运行 `zsc_start.bat`，且 cloudflared 临时隧道进程保持运行；本机或隧道停止后地址失效，重新建立隧道会生成新地址，需同步更新本节。
+- 说明：该地址通过 Cloudflare Quick Tunnel 映射本地 8601 端口，仅用于课程演示，不属于长期部署；长期完整部署需将 Express 与 MySQL 部署到云服务器。
+
 ## 技术架构
 
 | 层次 | 技术 |
