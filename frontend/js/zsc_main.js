@@ -57,17 +57,75 @@
     zsc_box.zsc_timer = setTimeout(function () { zsc_box.classList.remove('zsc_show'); }, 1600);
   }
 
-  /* ---------- 购物车（localStorage 本地存储） ---------- */
+  /* ---------- 购物车（后端接口 + 本地缓存） ---------- */
   var ZSC_CART_KEY = 'zsc_cart_list';
+  var zsc_cartCache = null;
+  var zsc_cartPromise = null;
+
+  function zsc_cartUserId() {
+    try {
+      var zsc_now = JSON.parse(localStorage.getItem('zsc_user_info'));
+      if (zsc_now && zsc_now.zsc_id) return Number(zsc_now.zsc_id);
+    } catch (zsc_e) { /* 未登录时按演示用户 1 处理 */ }
+    return 1;
+  }
 
   function zsc_getCart() {
+    if (zsc_cartCache) return zsc_cartCache;
     try { return JSON.parse(localStorage.getItem(ZSC_CART_KEY)) || []; }
     catch (zsc_e) { return []; }
   }
 
   function zsc_saveCart(zsc_list) {
+    zsc_cartCache = zsc_list;
     localStorage.setItem(ZSC_CART_KEY, JSON.stringify(zsc_list));
     zsc_updateCartBadge();
+  }
+
+  function zsc_loadCart(zsc_force) {
+    if (!zsc_force && zsc_cartPromise) return zsc_cartPromise;
+    var zsc_local = zsc_getCart();
+    if (!window.zsc_api) {
+      zsc_cartCache = zsc_local;
+      zsc_updateCartBadge();
+      zsc_cartPromise = Promise.resolve(zsc_cartCache);
+      return zsc_cartPromise;
+    }
+    zsc_cartPromise = zsc_apiGet('/cart/list', { userId: zsc_cartUserId() }).then(function (zsc_data) {
+      zsc_cartCache = (zsc_data || []).map(function (zsc_item) {
+        return {
+          zsc_cart_id: zsc_item.zsc_cart_id,
+          zsc_id: zsc_item.zsc_id,
+          zsc_name: zsc_item.zsc_name,
+          zsc_price: Number(zsc_item.zsc_price),
+          zsc_img: zsc_item.zsc_img,
+          zsc_qty: zsc_item.zsc_qty
+        };
+      });
+      zsc_updateCartBadge();
+      console.log('[购物车] 接口返回', zsc_cartCache.length, '件');
+      return zsc_cartCache;
+    }).catch(function (zsc_err) {
+      console.error('[购物车] 接口加载失败，使用本地数据：', zsc_err.message);
+      zsc_cartCache = zsc_local;
+      zsc_updateCartBadge();
+      return zsc_cartCache;
+    });
+    return zsc_cartPromise;
+  }
+
+  function zsc_updateCartQty(zsc_cartId, zsc_qty) {
+    if (!window.zsc_api || !zsc_cartId) return Promise.reject(new Error('购物车接口不可用'));
+    return zsc_apiPost('/cart/update', { userId: zsc_cartUserId(), id: zsc_cartId, qty: zsc_qty }).then(function () {
+      return zsc_loadCart(true);
+    });
+  }
+
+  function zsc_removeCartItems(zsc_ids) {
+    if (!window.zsc_api || !zsc_ids || !zsc_ids.length) return Promise.reject(new Error('购物车接口不可用'));
+    return zsc_apiPost('/cart/remove', { userId: zsc_cartUserId(), ids: zsc_ids }).then(function () {
+      return zsc_loadCart(true);
+    });
   }
 
   function zsc_cartCount() {
@@ -85,6 +143,19 @@
 
   function zsc_addToCart(zsc_id, zsc_qty) {
     var zsc_goods = (window.zsc_products || []).filter(function (zsc_p) { return zsc_p.zsc_id === Number(zsc_id); })[0];
+
+    if (window.zsc_api) {
+      zsc_apiPost('/cart/add', { userId: zsc_cartUserId(), productId: Number(zsc_id), qty: zsc_qty || 1 }).then(function () {
+        zsc_toast('已加入购物车');
+        console.log('[购物车] 已加入商品 ID：', zsc_id);
+        return zsc_loadCart(true);
+      }).catch(function (zsc_err) {
+        console.error('[购物车] 加入失败：', zsc_err.message);
+        zsc_toast('加入购物车失败');
+      });
+      return;
+    }
+
     if (!zsc_goods) return;
     var zsc_list = zsc_getCart();
     var zsc_hit = zsc_list.filter(function (zsc_item) { return zsc_item.zsc_id === zsc_goods.zsc_id; })[0];
@@ -376,6 +447,7 @@
     zsc_initSearch();
     zsc_initScroll();
     zsc_initTabbar();
+    zsc_loadCart();
     zsc_updateCartBadge();
     if (document.body.dataset.page === 'index') {
       console.log('[首页] 数据加载完成，商品数量：', (window.zsc_products || []).length);
@@ -395,6 +467,9 @@
   window.zsc_addToCart = zsc_addToCart;
   window.zsc_getCart = zsc_getCart;
   window.zsc_saveCart = zsc_saveCart;
+  window.zsc_loadCart = zsc_loadCart;
+  window.zsc_updateCartQty = zsc_updateCartQty;
+  window.zsc_removeCartItems = zsc_removeCartItems;
   window.zsc_updateCartBadge = zsc_updateCartBadge;
   window.zsc_money = zsc_money;
 })();

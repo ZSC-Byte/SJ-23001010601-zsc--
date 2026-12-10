@@ -565,11 +565,33 @@
         zsc_$('.zsc_check', zsc_itemEl).classList.toggle('zsc_checked', zsc_selected[zsc_id]);
         zsc_total();
       } else if (zsc_act === 'plus' || zsc_act === 'minus') {
-        zsc_hit.zsc_qty += zsc_act === 'plus' ? 1 : -1;
-        if (zsc_hit.zsc_qty < 1) zsc_hit.zsc_qty = 1;
+        var zsc_newQty = zsc_hit.zsc_qty + (zsc_act === 'plus' ? 1 : -1);
+        if (zsc_newQty < 1) zsc_newQty = 1;
+        if (window.zsc_updateCartQty && zsc_hit.zsc_cart_id) {
+          window.zsc_updateCartQty(zsc_hit.zsc_cart_id, zsc_newQty).then(function () {
+            zsc_render();
+          }).catch(function (zsc_err) {
+            console.error('[购物车] 修改数量失败：', zsc_err.message);
+            zsc_tip('修改数量失败');
+          });
+          return;
+        }
+        zsc_hit.zsc_qty = zsc_newQty;
         zsc_saveCart(zsc_list);
         zsc_render();
       } else if (zsc_act === 'del') {
+        if (window.zsc_removeCartItems && zsc_hit.zsc_cart_id) {
+          window.zsc_removeCartItems([zsc_hit.zsc_cart_id]).then(function () {
+            delete zsc_selected[zsc_id];
+            console.log('[购物车] 移除商品 ID：', zsc_id);
+            zsc_tip('已移除商品');
+            zsc_render();
+          }).catch(function (zsc_err) {
+            console.error('[购物车] 移除失败：', zsc_err.message);
+            zsc_tip('移除失败');
+          });
+          return;
+        }
         zsc_saveCart(zsc_list.filter(function (zsc_x) { return zsc_x.zsc_id !== zsc_id; }));
         delete zsc_selected[zsc_id];
         console.log('[购物车] 移除商品 ID：', zsc_id);
@@ -891,6 +913,7 @@
       if (!window.zsc_api) { zsc_tip('后端服务未连接，请先启动 8601 服务'); return; }
 
       var zsc_orderedIds = zsc_items.map(function (zsc_item) { return zsc_item.zsc_id; });
+      var zsc_cartIds = zsc_items.map(function (zsc_item) { return zsc_item.zsc_cart_id; }).filter(Boolean);
       var zsc_payload = {
         userId: zsc_uid(),
         payType: zsc_payName,
@@ -901,13 +924,23 @@
 
       zsc_submit.disabled = true;
       window.zsc_api.post('/order/create', zsc_payload).then(function (zsc_data) {
-        zsc_saveCart(zsc_cart().filter(function (zsc_item) {
-          return zsc_orderedIds.indexOf(zsc_item.zsc_id) === -1;
-        }));
-        sessionStorage.removeItem(ZSC_CHECKOUT_KEY);
-        console.log('[订单确认] 下单成功：', zsc_data.zsc_no, '金额：', zsc_data.zsc_total, '收货人：', zsc_nowAddr.zsc_name);
-        zsc_tip('下单成功');
-        setTimeout(function () { location.href = 'orders.html?placed=1'; }, 700);
+        var zsc_afterOrder = function () {
+          sessionStorage.removeItem(ZSC_CHECKOUT_KEY);
+          console.log('[订单确认] 下单成功：', zsc_data.zsc_no, '金额：', zsc_data.zsc_total, '收货人：', zsc_nowAddr.zsc_name);
+          zsc_tip('下单成功');
+          setTimeout(function () { location.href = 'orders.html?placed=1'; }, 700);
+        };
+        if (window.zsc_removeCartItems && zsc_cartIds.length) {
+          window.zsc_removeCartItems(zsc_cartIds).then(zsc_afterOrder).catch(function (zsc_err) {
+            console.error('[订单确认] 清理购物车失败：', zsc_err.message);
+            zsc_afterOrder();
+          });
+        } else {
+          zsc_saveCart(zsc_cart().filter(function (zsc_item) {
+            return zsc_orderedIds.indexOf(zsc_item.zsc_id) === -1;
+          }));
+          zsc_afterOrder();
+        }
       }).catch(function (zsc_err) {
         console.error('[订单确认] 下单失败：', zsc_err.message);
         zsc_tip('下单失败：' + zsc_err.message);
@@ -1187,12 +1220,12 @@
     if (zsc_page === 'category') zsc_bootCategory();
     else if (zsc_page === 'list') zsc_bootList();
     else if (zsc_page === 'detail') zsc_bootDetail();
-    else if (zsc_page === 'cart') zsc_initCart();
+    else if (zsc_page === 'cart') zsc_loadCart().then(zsc_initCart);
     else if (zsc_page === 'login') zsc_initLogin();
     else if (zsc_page === 'register') zsc_initRegister();
     else if (zsc_page === 'profile') zsc_initProfile();
     else if (zsc_page === 'settings') zsc_initSettings();
-    else if (zsc_page === 'order') zsc_refreshAddresses().then(zsc_initOrder);
+    else if (zsc_page === 'order') Promise.all([zsc_loadCart(), zsc_refreshAddresses()]).then(zsc_initOrder);
     else if (zsc_page === 'orders') zsc_refreshOrders().then(zsc_initOrders);
     else if (zsc_page === 'address') zsc_refreshAddresses().then(zsc_initAddress);
     zsc_badge();
