@@ -37,5 +37,6 @@ zsc_router.post('/address/default', zsc_async(zsc_user.zsc_addressDefault));
 zsc_router.post('/order/create', zsc_async(zsc_order.zsc_orderCreate));
 zsc_router.get('/order/list', zsc_async(zsc_order.zsc_orderList));
 zsc_router.post('/order/status', zsc_async(zsc_order.zsc_orderStatus));
+zsc_router.post('/order/cancel', zsc_async(zsc_order.zsc_orderCancel));
 
 module.exports = zsc_router;

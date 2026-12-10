@@ -79,4 +79,15 @@ async function zsc_orderStatus(zsc_req, zsc_res) {
   zsc_utils.zsc_ok(zsc_res, { zsc_no: zsc_no, zsc_status: zsc_status }, '订单状态已更新');
 }
 
-module.exports = { zsc_orderCreate, zsc_orderList, zsc_orderStatus };
+async function zsc_orderCancel(zsc_req, zsc_res) {
+  const zsc_body = zsc_req.body || {};
+  const zsc_no = String(zsc_body.orderNo || '').trim();
+  const zsc_userId = Number(zsc_body.userId);
+  if (!zsc_no || !zsc_userId) { zsc_utils.zsc_fail(zsc_res, '缺少订单号或用户 id', 400); return; }
+  const zsc_count = await zsc_model.zsc_cancelOrder(zsc_no, zsc_userId);
+  if (!zsc_count) { zsc_utils.zsc_fail(zsc_res, '订单不存在', 404); return; }
+  console.log('[接口] POST /api/order/cancel ->', zsc_no);
+  zsc_utils.zsc_ok(zsc_res, { zsc_no: zsc_no }, '订单已取消');
+}
+
+module.exports = { zsc_orderCreate, zsc_orderList, zsc_orderStatus, zsc_orderCancel };

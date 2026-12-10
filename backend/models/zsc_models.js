@@ -154,6 +154,25 @@ async function zsc_updateOrderStatus(zsc_no, zsc_userId, zsc_status) {
   return zsc_result.affectedRows;
 }
 
+async function zsc_cancelOrder(zsc_no, zsc_userId) {
+  const zsc_rows = await zsc_query('SELECT zsc_id FROM zsc_order WHERE zsc_no = ? AND zsc_user_id = ?', [zsc_no, zsc_userId]);
+  if (!zsc_rows.length) return 0;
+  const zsc_orderId = zsc_rows[0].zsc_id;
+  const zsc_conn = await zsc_pool.getConnection();
+  try {
+    await zsc_conn.beginTransaction();
+    await zsc_conn.query('DELETE FROM zsc_order_item WHERE zsc_order_id = ?', [zsc_orderId]);
+    await zsc_conn.query('DELETE FROM zsc_order WHERE zsc_id = ?', [zsc_orderId]);
+    await zsc_conn.commit();
+    return 1;
+  } catch (zsc_e) {
+    await zsc_conn.rollback();
+    throw zsc_e;
+  } finally {
+    zsc_conn.release();
+  }
+}
+
 module.exports = {
   zsc_getBanners,
   zsc_getQuicks,
@@ -169,5 +188,6 @@ module.exports = {
   zsc_setDefaultAddress,
   zsc_createOrder,
   zsc_getOrders,
-  zsc_updateOrderStatus
+  zsc_updateOrderStatus,
+  zsc_cancelOrder
 };
