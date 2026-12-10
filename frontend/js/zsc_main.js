@@ -11,6 +11,39 @@
   function zsc_$$(zsc_sel, zsc_root) { return Array.prototype.slice.call((zsc_root || document).querySelectorAll(zsc_sel)); }
   function zsc_money(zsc_num) { return Number(zsc_num).toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
 
+  /* ---------- 后端接口封装 ---------- */
+  var zsc_apiBase = location.port === '8601' ? '/api' : 'http://localhost:8601/api';
+
+  function zsc_apiParse(zsc_label, zsc_res) {
+    return zsc_res.json().then(function (zsc_json) {
+      console.log('[接口]', zsc_label, zsc_json);
+      if (zsc_json.code !== 0) throw new Error(zsc_json.msg || '接口请求失败');
+      return zsc_json.data;
+    });
+  }
+
+  function zsc_apiGet(zsc_path, zsc_params) {
+    var zsc_query = [];
+    Object.keys(zsc_params || {}).forEach(function (zsc_key) {
+      var zsc_val = zsc_params[zsc_key];
+      if (zsc_val !== undefined && zsc_val !== null && zsc_val !== '') {
+        zsc_query.push(encodeURIComponent(zsc_key) + '=' + encodeURIComponent(zsc_val));
+      }
+    });
+    var zsc_url = zsc_apiBase + zsc_path + (zsc_query.length ? '?' + zsc_query.join('&') : '');
+    return fetch(zsc_url).then(function (zsc_res) { return zsc_apiParse('GET ' + zsc_path, zsc_res); });
+  }
+
+  function zsc_apiPost(zsc_path, zsc_body) {
+    return fetch(zsc_apiBase + zsc_path, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(zsc_body || {})
+    }).then(function (zsc_res) { return zsc_apiParse('POST ' + zsc_path, zsc_res); });
+  }
+
+  window.zsc_api = { get: zsc_apiGet, post: zsc_apiPost, base: zsc_apiBase };
+
   function zsc_toast(zsc_text) {
     var zsc_box = zsc_$('.zsc_toast');
     if (!zsc_box) {
@@ -61,7 +94,7 @@
       zsc_list.push({
         zsc_id: zsc_goods.zsc_id,
         zsc_name: zsc_goods.zsc_name,
-        zsc_price: zsc_goods.zsc_price,
+        zsc_price: zsc_goods.zsc_flash ? zsc_goods.zsc_flash_price : zsc_goods.zsc_price,
         zsc_img: zsc_goods.zsc_img,
         zsc_qty: zsc_qty || 1
       });
@@ -317,8 +350,23 @@
     });
   }
 
-  /* ---------- 启动 ---------- */
-  document.addEventListener('DOMContentLoaded', function () {
+  /* ---------- 首页接口数据 ---------- */
+  function zsc_loadHomeData() {
+    return Promise.all([
+      zsc_apiGet('/banner/list'),
+      zsc_apiGet('/quick/list'),
+      zsc_apiGet('/product/list')
+    ]).then(function (zsc_res) {
+      if (zsc_res[0] && zsc_res[0].length) window.zsc_banners = zsc_res[0];
+      if (zsc_res[1] && zsc_res[1].length) window.zsc_quickEntries = zsc_res[1];
+      if (zsc_res[2] && zsc_res[2].length) window.zsc_products = zsc_res[2];
+      console.log('[首页] 接口数据：轮播', (zsc_res[0] || []).length, '金刚区', (zsc_res[1] || []).length, '商品', (zsc_res[2] || []).length);
+    }).catch(function (zsc_err) {
+      console.error('[首页] 接口加载失败，使用本地演示数据：', zsc_err.message);
+    });
+  }
+
+  function zsc_boot() {
     zsc_initBanner();
     zsc_initQuick();
     zsc_initCountdown();
@@ -331,6 +379,15 @@
     zsc_updateCartBadge();
     if (document.body.dataset.page === 'index') {
       console.log('[首页] 数据加载完成，商品数量：', (window.zsc_products || []).length);
+    }
+  }
+
+  /* ---------- 启动 ---------- */
+  document.addEventListener('DOMContentLoaded', function () {
+    if (document.body.dataset.page === 'index') {
+      zsc_loadHomeData().then(zsc_boot);
+    } else {
+      zsc_boot();
     }
   });
 
