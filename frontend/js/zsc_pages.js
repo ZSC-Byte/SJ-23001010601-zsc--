@@ -1,0 +1,677 @@
+/*
+  姓名：邹思成 | 学号：23001010601 |
+  时间：2026-12-07 | 大模型：DeepSeek-V4.1-Flash
+  说明：内页脚本——分类、搜索/列表、详情、购物车、登录注册、个人中心、设置
+*/
+(function () {
+  'use strict';
+
+  var ZSC_USER_KEY = 'zsc_user_info';
+  var ZSC_ACCOUNT_KEY = 'zsc_accounts';
+  var ZSC_HISTORY_KEY = 'zsc_search_history';
+  var ZSC_DEMO_CODE = '1234';
+
+  function zsc_$(zsc_sel, zsc_root) { return (zsc_root || document).querySelector(zsc_sel); }
+  function zsc_$$(zsc_sel, zsc_root) { return Array.prototype.slice.call((zsc_root || document).querySelectorAll(zsc_sel)); }
+  function zsc_param(zsc_name) { return new URLSearchParams(location.search).get(zsc_name) || ''; }
+  function zsc_money(zsc_num) { return window.zsc_money ? window.zsc_money(zsc_num) : zsc_num; }
+  function zsc_tip(zsc_text) { if (window.zsc_toast) { window.zsc_toast(zsc_text); } else { alert(zsc_text); } }
+  function zsc_products() { return window.zsc_products || []; }
+  function zsc_cart() { return window.zsc_getCart ? window.zsc_getCart() : []; }
+  function zsc_saveCart(zsc_list) { if (window.zsc_saveCart) window.zsc_saveCart(zsc_list); }
+  function zsc_badge() { if (window.zsc_updateCartBadge) window.zsc_updateCartBadge(); }
+
+  function zsc_user() {
+    try { return JSON.parse(localStorage.getItem(ZSC_USER_KEY)) || null; } catch (zsc_e) { return null; }
+  }
+  function zsc_setUser(zsc_obj) { localStorage.setItem(ZSC_USER_KEY, JSON.stringify(zsc_obj)); }
+
+  function zsc_moneyText(zsc_num) { return '¥' + zsc_money(zsc_num); }
+
+  function zsc_salesNum(zsc_text) {
+    var zsc_n = parseFloat(String(zsc_text).replace(/[^\d.]/g, '')) || 0;
+    return String(zsc_text).indexOf('万') > -1 ? zsc_n * 10000 : zsc_n;
+  }
+
+  function zsc_goodsCard(zsc_p) {
+    return '<article class="zsc_goods_item">' +
+      '<a href="detail.html?id=' + zsc_p.zsc_id + '">' +
+      '<img class="zsc_goods_img" src="' + zsc_p.zsc_img + '" alt="' + zsc_p.zsc_name + '" loading="lazy"></a>' +
+      '<div class="zsc_goods_info">' +
+      '<a class="zsc_goods_name" href="detail.html?id=' + zsc_p.zsc_id + '">' + zsc_p.zsc_name + '</a>' +
+      '<div class="zsc_goods_tags">' + zsc_p.zsc_tags.map(function (zsc_t) {
+        return '<span class="zsc_goods_tag">' + zsc_t + '</span>';
+      }).join('') + '</div>' +
+      '<div class="zsc_goods_bottom">' +
+      '<div class="zsc_goods_price"><small>¥</small>' + zsc_money(zsc_p.zsc_price) + '</div>' +
+      '<button class="zsc_add_cart" type="button" data-id="' + zsc_p.zsc_id + '" aria-label="加入购物车">+</button>' +
+      '</div>' +
+      '<div class="zsc_goods_sales">' + zsc_p.zsc_sales + '人付款</div>' +
+      '</div></article>';
+  }
+
+  /* ================= 分类页 ================= */
+  function zsc_initCategory() {
+    var zsc_nav = zsc_$('#zsc_cat_nav');
+    var zsc_tabs = zsc_$('#zsc_cat_tabs');
+    var zsc_grid = zsc_$('#zsc_cat_grid');
+    var zsc_banner = zsc_$('#zsc_cat_banner');
+    if (!zsc_nav || !window.zsc_categories) return;
+
+    var zsc_colors = [
+      'linear-gradient(135deg,#ff7a6b,#e1251b)',
+      'linear-gradient(135deg,#74a9ff,#2f6bff)',
+      'linear-gradient(135deg,#7fe0b0,#2fa36b)',
+      'linear-gradient(135deg,#ffc46b,#ff8f00)',
+      'linear-gradient(135deg,#b79bff,#6f47e8)',
+      'linear-gradient(135deg,#8fd3ff,#2e8ee0)'
+    ];
+    var zsc_tabNames = ['推荐', '热销', '新品', '精选'];
+    var zsc_activeKey = zsc_param('type') || window.zsc_categories[0].zsc_key;
+    var zsc_activeTab = 0;
+
+    zsc_nav.innerHTML = window.zsc_categories.map(function (zsc_c) {
+      return '<a href="category.html?type=' + zsc_c.zsc_key + '" data-key="' + zsc_c.zsc_key + '">' + zsc_c.zsc_name + '</a>';
+    }).join('');
+
+    zsc_tabs.innerHTML = zsc_tabNames.map(function (zsc_t, zsc_i) {
+      return '<button class="zsc_cat_tab' + (zsc_i === 0 ? ' zsc_active' : '') + '" type="button" data-tab="' + zsc_i + '">' + zsc_t + '</button>';
+    }).join('');
+
+    function zsc_render() {
+      var zsc_cat = window.zsc_categories.filter(function (zsc_c) { return zsc_c.zsc_key === zsc_activeKey; })[0] || window.zsc_categories[0];
+      zsc_activeKey = zsc_cat.zsc_key;
+      zsc_$$('a', zsc_nav).forEach(function (zsc_a) {
+        zsc_a.classList.toggle('zsc_active', zsc_a.dataset.key === zsc_activeKey);
+      });
+      zsc_banner.innerHTML = '<b>' + zsc_cat.zsc_name + '</b><span>精选好物 · 品质保障 · 京东物流极速达</span>';
+      zsc_$$('.zsc_cat_tab', zsc_tabs).forEach(function (zsc_b) {
+        zsc_b.classList.toggle('zsc_active', Number(zsc_b.dataset.tab) === zsc_activeTab);
+      });
+
+      var zsc_children = zsc_cat.zsc_children.slice();
+      if (zsc_activeTab === 1) zsc_children.reverse();
+      if (zsc_activeTab === 2) zsc_children = zsc_children.slice().sort();
+      if (zsc_activeTab === 3) zsc_children = zsc_children.slice(1).concat(zsc_children.slice(0, 1));
+
+      zsc_grid.innerHTML = zsc_children.map(function (zsc_child, zsc_i) {
+        return '<a class="zsc_cat_tile" href="list.html?cat=' + zsc_cat.zsc_key + '&sub=' + encodeURIComponent(zsc_child) + '">' +
+          '<i style="background:' + zsc_colors[zsc_i % zsc_colors.length] + '">' + zsc_child.slice(0, 1) + '</i>' +
+          zsc_child + '</a>';
+      }).join('');
+      console.log('[分类] 当前分类：', zsc_cat.zsc_name, '子分类数：', zsc_children.length, '标签：', zsc_tabNames[zsc_activeTab]);
+    }
+
+    zsc_nav.addEventListener('click', function (zsc_e) {
+      var zsc_a = zsc_e.target.closest('a');
+      if (!zsc_a) return;
+      zsc_e.preventDefault();
+      zsc_activeKey = zsc_a.dataset.key;
+      zsc_activeTab = 0;
+      history.replaceState(null, '', 'category.html?type=' + zsc_activeKey);
+      zsc_render();
+    });
+
+    zsc_tabs.addEventListener('click', function (zsc_e) {
+      var zsc_b = zsc_e.target.closest('.zsc_cat_tab');
+      if (!zsc_b) return;
+      zsc_activeTab = Number(zsc_b.dataset.tab);
+      zsc_render();
+    });
+
+    zsc_render();
+  }
+
+  /* ================= 搜索 / 列表页 ================= */
+  function zsc_initList() {
+    var zsc_grid = zsc_$('#zsc_list_grid');
+    if (!zsc_grid) return;
+
+    var zsc_sortbar = zsc_$('#zsc_sortbar');
+    var zsc_meta = zsc_$('#zsc_list_meta');
+    var zsc_board = zsc_$('#zsc_search_board');
+    var zsc_input = zsc_$('#zsc_list_kw');
+    var zsc_btn = zsc_$('#zsc_list_btn');
+
+    var zsc_state = {
+      zsc_kw: zsc_param('kw'),
+      zsc_tag: zsc_param('tag'),
+      zsc_cat: zsc_param('cat'),
+      zsc_sub: zsc_param('sub'),
+      zsc_sort: 'default'
+    };
+    if (zsc_input) zsc_input.value = zsc_state.zsc_kw;
+
+    function zsc_addHistory(zsc_kw) {
+      var zsc_hist = [];
+      try { zsc_hist = JSON.parse(localStorage.getItem(ZSC_HISTORY_KEY)) || []; } catch (zsc_e) { zsc_hist = []; }
+      zsc_hist = zsc_hist.filter(function (zsc_k) { return zsc_k !== zsc_kw; });
+      zsc_hist.unshift(zsc_kw);
+      localStorage.setItem(ZSC_HISTORY_KEY, JSON.stringify(zsc_hist.slice(0, 8)));
+    }
+
+    function zsc_label(zsc_n) {
+      if (zsc_state.zsc_kw) return '搜索“' + zsc_state.zsc_kw + '” · 共 ' + zsc_n + ' 件商品';
+      if (zsc_state.zsc_tag) return zsc_state.zsc_tag + ' · 共 ' + zsc_n + ' 件商品';
+      if (zsc_state.zsc_cat) {
+        var zsc_cat = (window.zsc_categories || []).filter(function (zsc_c) { return zsc_c.zsc_key === zsc_state.zsc_cat; })[0];
+        return (zsc_cat ? zsc_cat.zsc_name : '分类') + (zsc_state.zsc_sub ? ' / ' + zsc_state.zsc_sub : '') + ' · 共 ' + zsc_n + ' 件商品';
+      }
+      return '为你推荐 · 共 ' + zsc_n + ' 件商品';
+    }
+
+    function zsc_filter() {
+      var zsc_list = zsc_products().slice();
+      if (zsc_state.zsc_tag === '秒杀') {
+        zsc_list = zsc_list.filter(function (zsc_p) { return zsc_p.zsc_flash; });
+      } else if (zsc_state.zsc_cat) {
+        zsc_list = zsc_list.filter(function (zsc_p) { return zsc_p.zsc_category === zsc_state.zsc_cat; });
+      }
+      if (zsc_state.zsc_kw) {
+        var zsc_kw = zsc_state.zsc_kw.toLowerCase();
+        zsc_list = zsc_list.filter(function (zsc_p) {
+          return zsc_p.zsc_name.toLowerCase().indexOf(zsc_kw) > -1 ||
+            zsc_p.zsc_tags.join('').toLowerCase().indexOf(zsc_kw) > -1;
+        });
+      }
+      if (zsc_state.zsc_sort === 'price-asc') {
+        zsc_list.sort(function (zsc_a, zsc_b) { return zsc_a.zsc_price - zsc_b.zsc_price; });
+      } else if (zsc_state.zsc_sort === 'price-desc') {
+        zsc_list.sort(function (zsc_a, zsc_b) { return zsc_b.zsc_price - zsc_a.zsc_price; });
+      } else if (zsc_state.zsc_sort === 'sales') {
+        zsc_list.sort(function (zsc_a, zsc_b) { return zsc_salesNum(zsc_b.zsc_sales) - zsc_salesNum(zsc_a.zsc_sales); });
+      }
+      return zsc_list;
+    }
+
+    function zsc_renderBoard() {
+      var zsc_hist = [];
+      try { zsc_hist = JSON.parse(localStorage.getItem(ZSC_HISTORY_KEY)) || []; } catch (zsc_e) { zsc_hist = []; }
+      var zsc_hot = ['CyberDog 2 机器狗', 'AI 训练芯片', '6G 基站', '量子计算', '卫星通信终端', '固态电池', 'GPU 服务器', '京东秒杀'];
+
+      var zsc_html = '<div class="zsc_board_head"><span>搜索历史</span>' +
+        (zsc_hist.length ? '<button class="zsc_board_clear" id="zsc_history_clear" type="button">清空</button>' : '') + '</div>';
+      zsc_html += zsc_hist.length ?
+        '<div class="zsc_chips">' + zsc_hist.map(function (zsc_k) {
+          return '<button class="zsc_chip" type="button" data-kw="' + zsc_k + '">' + zsc_k + '</button>';
+        }).join('') + '</div>' :
+        '<div class="zsc_empty" style="padding:10px 0">暂无搜索历史</div>';
+      zsc_html += '<div class="zsc_board_head"><span>搜索发现</span><span class="zsc_board_clear">实时热搜</span></div><div class="zsc_hot_list">';
+      zsc_html += zsc_hot.map(function (zsc_k, zsc_i) {
+        var zsc_tag = zsc_i < 3 ? '<span class="zsc_hot_tag">热</span>' : (zsc_i === 3 ? '<span class="zsc_hot_tag">新</span>' : '');
+        return '<div class="zsc_hot_item" data-kw="' + zsc_k + '"><b>' + (zsc_i + 1) + '</b><span>' + zsc_k + '</span>' + zsc_tag + '</div>';
+      }).join('');
+      zsc_html += '</div>';
+      zsc_board.innerHTML = zsc_html;
+
+      zsc_board.onclick = function (zsc_e) {
+        if (zsc_e.target.closest('#zsc_history_clear')) {
+          localStorage.removeItem(ZSC_HISTORY_KEY);
+          console.log('[搜索] 已清空搜索历史');
+          zsc_renderBoard();
+          return;
+        }
+        var zsc_item = zsc_e.target.closest('[data-kw]');
+        if (!zsc_item) return;
+        zsc_state.zsc_kw = zsc_item.dataset.kw;
+        zsc_state.zsc_tag = '';
+        zsc_state.zsc_cat = '';
+        zsc_state.zsc_sub = '';
+        if (zsc_input) zsc_input.value = zsc_state.zsc_kw;
+        zsc_addHistory(zsc_state.zsc_kw);
+        history.replaceState(null, '', 'list.html?kw=' + encodeURIComponent(zsc_state.zsc_kw));
+        zsc_render();
+      };
+    }
+
+    function zsc_render() {
+      var zsc_searchMode = !zsc_state.zsc_kw && !zsc_state.zsc_tag && !zsc_state.zsc_cat;
+      if (zsc_searchMode) {
+        zsc_board.style.display = 'block';
+        zsc_sortbar.style.display = 'none';
+        zsc_meta.style.display = 'none';
+        zsc_grid.style.display = 'none';
+        zsc_renderBoard();
+        return;
+      }
+
+      var zsc_list = zsc_filter();
+      zsc_board.style.display = 'none';
+      zsc_sortbar.style.display = 'flex';
+      zsc_meta.style.display = 'block';
+      zsc_grid.style.display = 'grid';
+      zsc_meta.textContent = zsc_label(zsc_list.length);
+      zsc_grid.innerHTML = zsc_list.length ? zsc_list.map(zsc_goodsCard).join('') :
+        '<div class="zsc_empty" style="grid-column:1/-1">没有找到相关商品，换个关键词试试</div>';
+      console.log('[列表] 筛选条件：', zsc_state, '结果：', zsc_list.length, '件');
+    }
+
+    function zsc_search() {
+      var zsc_kw = zsc_input.value.trim();
+      if (!zsc_kw) { zsc_tip('请输入搜索内容'); return; }
+      zsc_state.zsc_kw = zsc_kw;
+      zsc_state.zsc_tag = '';
+      zsc_state.zsc_cat = '';
+      zsc_state.zsc_sub = '';
+      zsc_addHistory(zsc_kw);
+      history.replaceState(null, '', 'list.html?kw=' + encodeURIComponent(zsc_kw));
+      zsc_render();
+    }
+
+    if (zsc_btn) zsc_btn.addEventListener('click', zsc_search);
+    if (zsc_input) {
+      zsc_input.addEventListener('keydown', function (zsc_e) {
+        if (zsc_e.key === 'Enter') zsc_search();
+      });
+    }
+
+    if (zsc_sortbar) {
+      zsc_sortbar.addEventListener('click', function (zsc_e) {
+        var zsc_b = zsc_e.target.closest('.zsc_sort_item');
+        if (!zsc_b) return;
+        var zsc_sort = zsc_b.dataset.sort;
+        if (zsc_sort === 'price') {
+          zsc_state.zsc_sort = zsc_state.zsc_sort === 'price-asc' ? 'price-desc' : 'price-asc';
+          zsc_b.querySelector('.zsc_sort_price').textContent = zsc_state.zsc_sort === 'price-asc' ? '↑' : '↓';
+        } else {
+          zsc_state.zsc_sort = zsc_sort;
+        }
+        zsc_$$('.zsc_sort_item', zsc_sortbar).forEach(function (zsc_x) {
+          zsc_x.classList.toggle('zsc_active', zsc_x === zsc_b);
+        });
+        zsc_render();
+      });
+    }
+
+    zsc_grid.addEventListener('click', function (zsc_e) {
+      var zsc_add = zsc_e.target.closest('.zsc_add_cart');
+      if (!zsc_add) return;
+      zsc_e.preventDefault();
+      if (window.zsc_addToCart) window.zsc_addToCart(zsc_add.dataset.id, 1);
+    });
+
+    zsc_render();
+  }
+
+  /* ================= 商品详情页 ================= */
+  function zsc_initDetail() {
+    var zsc_img = zsc_$('#zsc_detail_img');
+    if (!zsc_img) return;
+
+    var zsc_id = Number(zsc_param('id')) || 1;
+    var zsc_p = zsc_products().filter(function (zsc_x) { return zsc_x.zsc_id === zsc_id; })[0] || zsc_products()[0];
+    if (!zsc_p) return;
+
+    zsc_img.src = zsc_p.zsc_img;
+    zsc_img.alt = zsc_p.zsc_name;
+    zsc_$('#zsc_detail_price').textContent = zsc_money(zsc_p.zsc_flash ? zsc_p.zsc_flash_price : zsc_p.zsc_price);
+    zsc_$('#zsc_detail_origin').textContent = zsc_moneyText(zsc_p.zsc_origin);
+    zsc_$('#zsc_detail_sales').textContent = zsc_p.zsc_sales + '人已购';
+    zsc_$('#zsc_detail_tags').innerHTML = zsc_p.zsc_tags.map(function (zsc_t) {
+      return '<span>' + zsc_t + '</span>';
+    }).join('');
+    zsc_$('#zsc_detail_title').innerHTML =
+      '<div>' + zsc_p.zsc_name + '</div>' +
+      '<div class="zsc_detail_sub">京东自营 · 正品保障 · 全国联保 · 支持以旧换新</div>';
+
+    var zsc_specNames = ['官方标配', '套装版', '企业定制'];
+    var zsc_specBox = zsc_$('#zsc_detail_specs');
+    zsc_specBox.innerHTML = zsc_specNames.map(function (zsc_s, zsc_i) {
+      return '<button class="zsc_spec' + (zsc_i === 0 ? ' zsc_active' : '') + '" type="button" data-spec="' + zsc_s + '">' + zsc_s + '</button>';
+    }).join('');
+
+    zsc_specBox.addEventListener('click', function (zsc_e) {
+      var zsc_b = zsc_e.target.closest('.zsc_spec');
+      if (!zsc_b) return;
+      zsc_$$('.zsc_spec', zsc_specBox).forEach(function (zsc_x) {
+        zsc_x.classList.toggle('zsc_active', zsc_x === zsc_b);
+      });
+      zsc_$('#zsc_detail_spec_text').textContent = zsc_b.dataset.spec + ' · 1 件';
+      console.log('[详情] 选择规格：', zsc_b.dataset.spec);
+    });
+
+    zsc_$('#zsc_review_ai').innerHTML = '<b>AI 全网评</b> 98% 的用户推荐：做工扎实、性能强劲，物流速度与售后满意度高于同价位 92% 的商品。';
+
+    var zsc_add = zsc_$('#zsc_detail_addcart');
+    if (zsc_add) {
+      zsc_add.addEventListener('click', function () {
+        if (window.zsc_addToCart) window.zsc_addToCart(zsc_p.zsc_id, 1);
+      });
+    }
+
+    var zsc_buy = zsc_$('#zsc_detail_buy');
+    if (zsc_buy) {
+      zsc_buy.addEventListener('click', function () {
+        if (window.zsc_addToCart) window.zsc_addToCart(zsc_p.zsc_id, 1);
+        console.log('[详情] 立即购买：', zsc_p.zsc_name);
+        setTimeout(function () { location.href = 'cart.html'; }, 500);
+      });
+    }
+
+    console.log('[详情] 商品 ID：', zsc_p.zsc_id, '名称：', zsc_p.zsc_name, '价格：', zsc_p.zsc_price);
+  }
+
+  /* ================= 购物车页 ================= */
+  function zsc_initCart() {
+    var zsc_box = zsc_$('#zsc_cart_list');
+    if (!zsc_box) return;
+
+    var zsc_empty = zsc_$('#zsc_cart_empty');
+    var zsc_filled = zsc_$('#zsc_cart_filled');
+    var zsc_bar = zsc_$('#zsc_cart_bar');
+    var zsc_rank = zsc_$('#zsc_cart_rank');
+    var zsc_selected = {};
+    var zsc_list = zsc_cart();
+
+    if (zsc_rank) {
+      zsc_rank.innerHTML = zsc_products().slice(0, 6).map(function (zsc_p, zsc_i) {
+        return '<a class="zsc_rank_item" href="detail.html?id=' + zsc_p.zsc_id + '">' +
+          '<span class="zsc_rank_no">' + (zsc_i + 1) + '</span>' +
+          '<img src="' + zsc_p.zsc_img + '" alt="' + zsc_p.zsc_name + '">' +
+          '<div class="zsc_rank_price">' + zsc_moneyText(zsc_p.zsc_price) + '</div>' +
+          '<div class="zsc_rank_sales">' + zsc_p.zsc_sales + '人付款</div></a>';
+      }).join('');
+    }
+
+    function zsc_total() {
+      var zsc_sum = 0;
+      var zsc_count = 0;
+      var zsc_all = zsc_list.length > 0;
+      zsc_list.forEach(function (zsc_item) {
+        if (zsc_selected[zsc_item.zsc_id] !== false) {
+          zsc_sum += zsc_item.zsc_price * zsc_item.zsc_qty;
+          zsc_count += zsc_item.zsc_qty;
+        } else {
+          zsc_all = false;
+        }
+      });
+      zsc_$('#zsc_cart_total').textContent = zsc_money(zsc_sum);
+      zsc_$('#zsc_cart_count').textContent = zsc_count;
+      zsc_$('#zsc_cart_pay_count').textContent = zsc_count;
+      zsc_$('#zsc_cart_all_check').classList.toggle('zsc_checked', zsc_all);
+      console.log('[购物车] 合计：¥' + zsc_sum, '已选：', zsc_count, '件');
+    }
+
+    function zsc_render() {
+      zsc_list = zsc_cart();
+      if (!zsc_list.length) {
+        zsc_empty.style.display = 'block';
+        zsc_filled.style.display = 'none';
+        zsc_bar.style.display = 'none';
+        zsc_badge();
+        console.log('[购物车] 当前为空');
+        return;
+      }
+      zsc_empty.style.display = 'none';
+      zsc_filled.style.display = 'block';
+      zsc_bar.style.display = 'flex';
+
+      zsc_box.innerHTML = zsc_list.map(function (zsc_item) {
+        var zsc_on = zsc_selected[zsc_item.zsc_id] !== false;
+        zsc_selected[zsc_item.zsc_id] = zsc_on;
+        return '<div class="zsc_cart_item" data-id="' + zsc_item.zsc_id + '">' +
+          '<i class="zsc_check' + (zsc_on ? ' zsc_checked' : '') + '" data-act="check"></i>' +
+          '<img class="zsc_cart_img" src="' + zsc_item.zsc_img + '" alt="' + zsc_item.zsc_name + '">' +
+          '<div class="zsc_cart_info">' +
+          '<div class="zsc_cart_name">' + zsc_item.zsc_name + '</div>' +
+          '<div class="zsc_cart_bottom">' +
+          '<span style="color:#ff5a4f;font-size:15px;font-weight:700">' + zsc_moneyText(zsc_item.zsc_price) + '</span>' +
+          '<div class="zsc_stepper">' +
+          '<button type="button" data-act="minus">−</button><span>' + zsc_item.zsc_qty + '</span>' +
+          '<button type="button" data-act="plus">+</button></div>' +
+          '</div></div>' +
+          '<button class="zsc_cart_del" type="button" data-act="del">删除</button>' +
+          '</div>';
+      }).join('');
+      zsc_total();
+      zsc_badge();
+    }
+
+    zsc_box.addEventListener('click', function (zsc_e) {
+      var zsc_itemEl = zsc_e.target.closest('.zsc_cart_item');
+      if (!zsc_itemEl) return;
+      var zsc_id = Number(zsc_itemEl.dataset.id);
+      var zsc_act = zsc_e.target.dataset.act;
+      var zsc_hit = zsc_list.filter(function (zsc_x) { return zsc_x.zsc_id === zsc_id; })[0];
+      if (!zsc_hit || !zsc_act) return;
+
+      if (zsc_act === 'check') {
+        zsc_selected[zsc_id] = !(zsc_selected[zsc_id] !== false);
+        zsc_$('.zsc_check', zsc_itemEl).classList.toggle('zsc_checked', zsc_selected[zsc_id]);
+        zsc_total();
+      } else if (zsc_act === 'plus' || zsc_act === 'minus') {
+        zsc_hit.zsc_qty += zsc_act === 'plus' ? 1 : -1;
+        if (zsc_hit.zsc_qty < 1) zsc_hit.zsc_qty = 1;
+        zsc_saveCart(zsc_list);
+        zsc_render();
+      } else if (zsc_act === 'del') {
+        zsc_saveCart(zsc_list.filter(function (zsc_x) { return zsc_x.zsc_id !== zsc_id; }));
+        delete zsc_selected[zsc_id];
+        console.log('[购物车] 移除商品 ID：', zsc_id);
+        zsc_tip('已移除商品');
+        zsc_render();
+      }
+    });
+
+    var zsc_allCheck = zsc_$('#zsc_cart_all_check');
+    if (zsc_allCheck) {
+      zsc_allCheck.addEventListener('click', function () {
+        var zsc_on = !this.classList.contains('zsc_checked');
+        zsc_list.forEach(function (zsc_item) { zsc_selected[zsc_item.zsc_id] = zsc_on; });
+        zsc_render();
+      });
+    }
+
+    var zsc_pay = zsc_$('#zsc_cart_pay');
+    if (zsc_pay) {
+      zsc_pay.addEventListener('click', function () {
+        var zsc_count = zsc_$('#zsc_cart_count').textContent;
+        if (zsc_count === '0') { zsc_tip('请先选择商品'); return; }
+        console.log('[购物车] 结算商品数量：', zsc_count);
+        zsc_tip('演示项目：结算接口将在后端完成后接入');
+      });
+    }
+
+    var zsc_manage = zsc_$('#zsc_cart_manage');
+    if (zsc_manage) {
+      zsc_manage.addEventListener('click', function () { zsc_tip('点击商品右侧“删除”即可移除'); });
+    }
+
+    zsc_render();
+  }
+
+  /* ================= 登录页 ================= */
+  function zsc_initLogin() {
+    var zsc_form = zsc_$('#zsc_login_form');
+    if (!zsc_form) return;
+
+    var zsc_err = zsc_$('#zsc_login_err');
+
+    zsc_form.addEventListener('submit', function (zsc_e) {
+      zsc_e.preventDefault();
+      var zsc_phone = zsc_$('#zsc_login_phone').value.trim();
+      var zsc_pwd = zsc_$('#zsc_login_pwd').value;
+
+      if (!/^1[3-9]\d{9}$/.test(zsc_phone)) { zsc_err.textContent = '请输入正确的 11 位手机号'; return; }
+      if (zsc_pwd.length < 6) { zsc_err.textContent = '密码不少于 6 位'; return; }
+      if (!zsc_$('#zsc_login_agree').checked) { zsc_err.textContent = '请先阅读并同意用户协议'; return; }
+
+      var zsc_accounts = [];
+      try { zsc_accounts = JSON.parse(localStorage.getItem(ZSC_ACCOUNT_KEY)) || []; } catch (zsc_e2) { zsc_accounts = []; }
+      var zsc_hit = zsc_accounts.filter(function (zsc_a) { return zsc_a.zsc_phone === zsc_phone; })[0];
+      if (zsc_hit && zsc_hit.zsc_password !== zsc_pwd) { zsc_err.textContent = '密码不正确，请重新输入'; return; }
+
+      var zsc_name = zsc_hit ? zsc_hit.zsc_name : '京东用户' + zsc_phone.slice(-4);
+      zsc_setUser({ zsc_name: zsc_name, zsc_phone: zsc_phone, zsc_time: Date.now() });
+      zsc_err.textContent = '';
+      console.log('[登录] 成功：', zsc_name, zsc_phone);
+      zsc_tip('登录成功');
+      setTimeout(function () { location.href = 'profile.html'; }, 600);
+    });
+
+    ['#zsc_login_phone', '#zsc_login_pwd'].forEach(function (zsc_sel) {
+      var zsc_el = zsc_$(zsc_sel);
+      if (zsc_el) zsc_el.addEventListener('input', function () { zsc_err.textContent = ''; });
+    });
+
+    var zsc_forget = zsc_$('#zsc_login_forget');
+    if (zsc_forget) {
+      zsc_forget.addEventListener('click', function () { zsc_tip('演示项目：请联系客服重置密码'); });
+    }
+
+    var zsc_now = zsc_user();
+    if (zsc_now) console.log('[登录] 当前已登录：', zsc_now.zsc_name);
+  }
+
+  /* ================= 注册页 ================= */
+  function zsc_initRegister() {
+    var zsc_form = zsc_$('#zsc_register_form');
+    if (!zsc_form) return;
+
+    var zsc_err = zsc_$('#zsc_register_err');
+    var zsc_codeBtn = zsc_$('#zsc_register_code_btn');
+
+    if (zsc_codeBtn) {
+      zsc_codeBtn.addEventListener('click', function () {
+        var zsc_phone = zsc_$('#zsc_register_phone').value.trim();
+        if (!/^1[3-9]\d{9}$/.test(zsc_phone)) { zsc_err.textContent = '请先输入正确的手机号'; return; }
+        zsc_err.textContent = '';
+        zsc_tip('验证码已发送（演示码 ' + ZSC_DEMO_CODE + '）');
+        console.log('[注册] 验证码已发送至：', zsc_phone, '演示码：', ZSC_DEMO_CODE);
+        var zsc_left = 60;
+        zsc_codeBtn.disabled = true;
+        zsc_codeBtn.textContent = zsc_left + 's';
+        var zsc_timer = setInterval(function () {
+          zsc_left -= 1;
+          zsc_codeBtn.textContent = zsc_left + 's';
+          if (zsc_left <= 0) {
+            clearInterval(zsc_timer);
+            zsc_codeBtn.disabled = false;
+            zsc_codeBtn.textContent = '获取验证码';
+          }
+        }, 1000);
+      });
+    }
+
+    zsc_form.addEventListener('submit', function (zsc_e) {
+      zsc_e.preventDefault();
+      var zsc_phone = zsc_$('#zsc_register_phone').value.trim();
+      var zsc_code = zsc_$('#zsc_register_code').value.trim();
+      var zsc_pwd = zsc_$('#zsc_register_pwd').value;
+      var zsc_confirm = zsc_$('#zsc_register_confirm').value;
+
+      if (!/^1[3-9]\d{9}$/.test(zsc_phone)) { zsc_err.textContent = '请输入正确的 11 位手机号'; return; }
+      if (zsc_code !== ZSC_DEMO_CODE) { zsc_err.textContent = '验证码不正确（演示码 ' + ZSC_DEMO_CODE + '）'; return; }
+      if (zsc_pwd.length < 6) { zsc_err.textContent = '密码不少于 6 位'; return; }
+      if (zsc_pwd !== zsc_confirm) { zsc_err.textContent = '两次输入的密码不一致'; return; }
+      if (!zsc_$('#zsc_register_agree').checked) { zsc_err.textContent = '请先阅读并同意用户协议'; return; }
+
+      var zsc_accounts = [];
+      try { zsc_accounts = JSON.parse(localStorage.getItem(ZSC_ACCOUNT_KEY)) || []; } catch (zsc_e2) { zsc_accounts = []; }
+      if (zsc_accounts.filter(function (zsc_a) { return zsc_a.zsc_phone === zsc_phone; }).length) {
+        zsc_err.textContent = '该手机号已注册，请直接登录';
+        return;
+      }
+
+      var zsc_name = '京东用户' + zsc_phone.slice(-4);
+      zsc_accounts.push({ zsc_phone: zsc_phone, zsc_password: zsc_pwd, zsc_name: zsc_name, zsc_time: Date.now() });
+      localStorage.setItem(ZSC_ACCOUNT_KEY, JSON.stringify(zsc_accounts));
+      zsc_setUser({ zsc_name: zsc_name, zsc_phone: zsc_phone, zsc_time: Date.now() });
+      zsc_err.textContent = '';
+      console.log('[注册] 注册成功：', zsc_name, zsc_phone);
+      zsc_tip('注册成功，正在登录');
+      setTimeout(function () { location.href = 'profile.html'; }, 700);
+    });
+
+    zsc_$$('#zsc_register_form input').forEach(function (zsc_el) {
+      zsc_el.addEventListener('input', function () { zsc_err.textContent = ''; });
+    });
+  }
+
+  /* ================= 个人中心 ================= */
+  function zsc_initProfile() {
+    var zsc_nameEl = zsc_$('#zsc_profile_name');
+    if (!zsc_nameEl) return;
+
+    var zsc_now = zsc_user();
+    var zsc_meta = zsc_$('#zsc_profile_meta');
+    var zsc_avatar = zsc_$('#zsc_profile_avatar');
+    var zsc_userBox = zsc_$('#zsc_profile_user');
+
+    if (zsc_now) {
+      zsc_nameEl.textContent = zsc_now.zsc_name;
+      zsc_meta.textContent = zsc_now.zsc_phone.replace(/(\d{3})\d{4}(\d{4})/, '$1****$2') + ' · PLUS 会员';
+      zsc_avatar.textContent = zsc_now.zsc_name.slice(-2);
+    } else {
+      zsc_nameEl.textContent = '登录 / 注册';
+      zsc_meta.textContent = '登录后享受更多会员权益';
+      zsc_avatar.textContent = '京';
+    }
+
+    if (zsc_userBox) {
+      zsc_userBox.addEventListener('click', function () {
+        if (!zsc_user()) location.href = 'login.html';
+      });
+    }
+
+    zsc_badge();
+    console.log('[个人中心] 当前用户：', zsc_now ? zsc_now.zsc_name : '未登录');
+  }
+
+  /* ================= 设置页 ================= */
+  function zsc_initSettings() {
+    var zsc_logout = zsc_$('#zsc_logout');
+    if (!zsc_logout) return;
+
+    var zsc_now = zsc_user();
+    var zsc_nameEl = zsc_$('#zsc_settings_name');
+    var zsc_phoneEl = zsc_$('#zsc_settings_phone');
+    var zsc_avatarEl = zsc_$('#zsc_settings_avatar');
+
+    if (zsc_now) {
+      if (zsc_nameEl) zsc_nameEl.textContent = zsc_now.zsc_name;
+      if (zsc_phoneEl) zsc_phoneEl.textContent = zsc_now.zsc_phone.replace(/(\d{3})\d{4}(\d{4})/, '$1****$2');
+      if (zsc_avatarEl) zsc_avatarEl.textContent = '已登录';
+    } else {
+      if (zsc_nameEl) zsc_nameEl.textContent = '未登录';
+      if (zsc_phoneEl) zsc_phoneEl.textContent = '未绑定';
+      if (zsc_avatarEl) zsc_avatarEl.textContent = '未登录';
+    }
+
+    zsc_logout.addEventListener('click', function () {
+      localStorage.removeItem(ZSC_USER_KEY);
+      console.log('[设置] 已退出登录');
+      zsc_tip('已退出登录');
+      setTimeout(function () { location.href = 'login.html'; }, 600);
+    });
+
+    zsc_$$('.zsc_settings_item').forEach(function (zsc_item) {
+      zsc_item.addEventListener('click', function () {
+        if (zsc_item.querySelector('.zsc_dark_switch')) {
+          zsc_tip('全站默认暗黑模式，已保持开启');
+          return;
+        }
+        if (zsc_item.id) return;
+        var zsc_label = zsc_item.textContent.trim().split(/\s+/)[0];
+        zsc_tip('演示项目：' + zsc_label + ' 功能待接入');
+        console.log('[设置] 点击设置项：', zsc_label);
+      });
+    });
+
+    console.log('[设置] 当前用户：', zsc_now ? zsc_now.zsc_name : '未登录');
+  }
+
+  /* ================= 启动 ================= */
+  document.addEventListener('DOMContentLoaded', function () {
+    var zsc_page = document.body.dataset.page;
+    if (zsc_page === 'category') zsc_initCategory();
+    else if (zsc_page === 'list') zsc_initList();
+    else if (zsc_page === 'detail') zsc_initDetail();
+    else if (zsc_page === 'cart') zsc_initCart();
+    else if (zsc_page === 'login') zsc_initLogin();
+    else if (zsc_page === 'register') zsc_initRegister();
+    else if (zsc_page === 'profile') zsc_initProfile();
+    else if (zsc_page === 'settings') zsc_initSettings();
+    zsc_badge();
+  });
+})();

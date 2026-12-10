@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<!--
+  姓名：邹思成 | 学号：23001010601 |
+  时间：2026-12-07 | 大模型：DeepSeek-V4.1-Flash
+  说明：京东移动端模仿——分类页（左侧一级分类 + 右侧频道标签与图标宫格）
+-->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="description" content="京东移动端模仿——商品分类页">
+  <title>京东商城 - 分类</title>
+  <link rel="stylesheet" href="fonts/iconfont.css">
+  <link rel="stylesheet" href="css/zsc_main.css">
+  <link rel="stylesheet" href="css/zsc_pages.css">
+</head>
+<body data-page="category">
+<div class="zsc_page">
+
+  <header class="zsc_subheader">
+    <a class="zsc_back" href="index.html" aria-label="返回首页">‹</a>
+    <h1 class="zsc_subtitle">商品分类</h1>
+    <a class="zsc_subright" href="list.html">搜索</a>
+  </header>
+
+  <div class="zsc_cat">
+    <nav class="zsc_cat_nav" id="zsc_cat_nav" aria-label="一级分类"></nav>
+
+    <div class="zsc_cat_main">
+      <div class="zsc_cat_banner" id="zsc_cat_banner"></div>
+      <div class="zsc_cat_tabs" id="zsc_cat_tabs" aria-label="频道标签"></div>
+      <div class="zsc_cat_grid" id="zsc_cat_grid" aria-label="分类入口"></div>
+    </div>
+  </div>
+
+  <footer class="zsc_footer">
+    <div class="zsc_footer_links">
+      <a href="index.html">首页</a>
+      <a href="list.html">商品列表</a>
+      <a href="cart.html">购物车</a>
+      <a href="login.html">登录</a>
+      <a href="register.html">注册</a>
+      <a href="profile.html">个人中心</a>
+      <a href="settings.html">设置</a>
+    </div>
+    <p>京东移动端模仿 · 高级网页设计I 三级项目</p>
+    <p>邹思成 23001010601</p>
+  </footer>
+
+  <nav class="zsc_tabbar">
+    <a class="zsc_tabbar_item" data-page="index" href="index.html">
+      <i class="iconfont icon-zsc-shouye"></i><span>首页</span>
+    </a>
+    <a class="zsc_tabbar_item" data-page="category" href="category.html">
+      <i class="iconfont icon-zsc-fenlei"></i><span>分类</span>
+    </a>
+    <a class="zsc_tabbar_item zsc_tabbar_cart" data-page="cart" href="cart.html">
+      <i class="iconfont icon-zsc-gouwuche"></i><span>购物车</span>
+      <em class="zsc_cart_badge" style="display:none">0</em>
+    </a>
+    <a class="zsc_tabbar_item" data-page="profile" href="profile.html">
+      <i class="iconfont icon-zsc-wode"></i><span>我的</span>
+    </a>
+  </nav>
+
+</div>
+
+<script src="js/zsc_data.js"></script>
+<script src="js/zsc_main.js"></script>
+<script src="js/zsc_pages.js"></script>
+</body>
+</html>

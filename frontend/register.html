@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<!--
+  姓名：邹思成 | 学号：23001010601 |
+  时间：2026-12-07 | 大模型：DeepSeek-V4.1-Flash
+  说明：京东移动端模仿——注册页（手机号、验证码、密码确认、协议勾选）
+-->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="description" content="京东移动端模仿——注册页">
+  <title>京东商城 - 注册</title>
+  <link rel="stylesheet" href="fonts/iconfont.css">
+  <link rel="stylesheet" href="css/zsc_main.css">
+  <link rel="stylesheet" href="css/zsc_pages.css">
+</head>
+<body data-page="register">
+<div class="zsc_auth">
+
+  <a class="zsc_auth_back" href="login.html" aria-label="返回登录">‹</a>
+
+  <div class="zsc_auth_logo">JD</div>
+  <h1>创建账号</h1>
+  <p class="zsc_auth_tip">注册成功后自动登录，开启京东购物之旅</p>
+
+  <form id="zsc_register_form" novalidate>
+    <div class="zsc_field">
+      <label for="zsc_register_phone">手机号</label>
+      <input id="zsc_register_phone" type="tel" maxlength="11" placeholder="请输入手机号" autocomplete="username">
+    </div>
+    <div class="zsc_field">
+      <label for="zsc_register_code">验证码</label>
+      <input id="zsc_register_code" type="text" maxlength="4" placeholder="请输入 4 位验证码（演示码 1234）">
+    </div>
+    <div class="zsc_field">
+      <label for="zsc_register_pwd">设置密码</label>
+      <input id="zsc_register_pwd" type="password" placeholder="请输入密码（不少于 6 位）" autocomplete="new-password">
+    </div>
+    <div class="zsc_field">
+      <label for="zsc_register_confirm">确认密码</label>
+      <input id="zsc_register_confirm" type="password" placeholder="请再次输入密码" autocomplete="new-password">
+    </div>
+    <label class="zsc_agree">
+      <input type="checkbox" id="zsc_register_agree">
+      我已阅读并同意《京东用户注册协议》与《隐私政策》
+    </label>
+    <div class="zsc_auth_err" id="zsc_register_err"></div>
+    <button class="zsc_auth_btn" id="zsc_register_code_btn" type="button" style="margin-top:0;background:#1c1c1f;color:#c9c9ce;border:1px solid #2c2c32">获取验证码</button>
+    <button class="zsc_auth_btn" type="submit">注册并登录</button>
+  </form>
+
+  <div class="zsc_auth_links">
+    <a href="login.html">已有账号，去登录</a>
+    <a href="index.html">返回首页</a>
+  </div>
+
+  <footer class="zsc_footer">
+    <p>京东移动端模仿 · 高级网页设计I 三级项目</p>
+    <p>邹思成 23001010601</p>
+  </footer>
+
+</div>
+
+<script src="js/zsc_data.js"></script>
+<script src="js/zsc_main.js"></script>
+<script src="js/zsc_pages.js"></script>
+</body>
+</html>

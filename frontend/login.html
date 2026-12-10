@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<!--
+  姓名：邹思成 | 学号：23001010601 |
+  时间：2026-12-07 | 大模型：DeepSeek-V4.1-Flash
+  说明：京东移动端模仿——登录页（手机号 + 密码校验、协议勾选、本地登录态）
+-->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="description" content="京东移动端模仿——登录页">
+  <title>京东商城 - 登录</title>
+  <link rel="stylesheet" href="fonts/iconfont.css">
+  <link rel="stylesheet" href="css/zsc_main.css">
+  <link rel="stylesheet" href="css/zsc_pages.css">
+</head>
+<body data-page="login">
+<div class="zsc_auth">
+
+  <a class="zsc_auth_back" href="index.html" aria-label="返回首页">‹</a>
+
+  <div class="zsc_auth_logo">JD</div>
+  <h1>欢迎登录</h1>
+  <p class="zsc_auth_tip">未注册手机号将自动创建京东账号</p>
+
+  <form id="zsc_login_form" novalidate>
+    <div class="zsc_field">
+      <label for="zsc_login_phone">手机号</label>
+      <input id="zsc_login_phone" type="tel" maxlength="11" placeholder="请输入手机号" autocomplete="username">
+    </div>
+    <div class="zsc_field">
+      <label for="zsc_login_pwd">密码</label>
+      <input id="zsc_login_pwd" type="password" placeholder="请输入密码（不少于 6 位）" autocomplete="current-password">
+    </div>
+    <label class="zsc_agree">
+      <input type="checkbox" id="zsc_login_agree">
+      我已阅读并同意《京东用户注册协议》与《隐私政策》
+    </label>
+    <div class="zsc_auth_err" id="zsc_login_err"></div>
+    <button class="zsc_auth_btn" type="submit">登录</button>
+  </form>
+
+  <div class="zsc_auth_links">
+    <a href="register.html">新用户注册</a>
+    <a href="javascript:;" id="zsc_login_forget">忘记密码</a>
+  </div>
+
+  <p class="zsc_auth_tip" style="margin-top:26px">演示提示：手机号用于本地登录态演示，不会上传服务器。</p>
+
+  <footer class="zsc_footer">
+    <p>京东移动端模仿 · 高级网页设计I 三级项目</p>
+    <p>邹思成 23001010601</p>
+  </footer>
+
+</div>
+
+<script src="js/zsc_data.js"></script>
+<script src="js/zsc_main.js"></script>
+<script src="js/zsc_pages.js"></script>
+</body>
+</html>

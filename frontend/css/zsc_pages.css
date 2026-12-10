@@ -1,0 +1,769 @@
+/*
+  姓名：邹思成 | 学号：23001010601 |
+  时间：2026-12-07 | 大模型：DeepSeek-V4.1-Flash
+  说明：内页样式——分类、搜索列表、详情、购物车、登录注册、个人中心、设置
+*/
+
+/* ============ 公共内页头部 ============ */
+.zsc_subheader {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 48px;
+  padding: 0 8px;
+  background: #0b0b0c;
+}
+
+.zsc_back {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  color: #ececef;
+  font-size: 26px;
+  line-height: 1;
+}
+
+.zsc_subtitle {
+  flex: 1;
+  overflow: hidden;
+  font-size: 16px;
+  font-weight: 600;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.zsc_subright {
+  flex: none;
+  display: flex;
+  gap: 12px;
+  color: #c9c9ce;
+  font-size: 18px;
+}
+
+/* ============ 分类页 ============ */
+.zsc_cat {
+  display: flex;
+  height: calc(100vh - 48px - 56px);
+}
+
+.zsc_cat_nav {
+  flex: 0 0 94px;
+  overflow-y: auto;
+  background: #141416;
+  scrollbar-width: none;
+}
+
+.zsc_cat_nav::-webkit-scrollbar { display: none; }
+
+.zsc_cat_nav a {
+  position: relative;
+  display: block;
+  padding: 15px 6px;
+  color: #9b9ba1;
+  font-size: 12.5px;
+  text-align: center;
+}
+
+.zsc_cat_nav a.zsc_active {
+  background: #0b0b0c;
+  color: #fff;
+  font-weight: 700;
+}
+
+.zsc_cat_nav a.zsc_active::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 3px;
+  height: 18px;
+  margin-top: -9px;
+  border-radius: 0 2px 2px 0;
+  background: #e1251b;
+}
+
+.zsc_cat_main {
+  flex: 1;
+  overflow-y: auto;
+  padding: 10px 10px 20px;
+  background: #0b0b0c;
+}
+
+.zsc_cat_banner {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  height: 76px;
+  margin-bottom: 10px;
+  padding: 0 14px;
+  border-radius: 8px;
+  background: linear-gradient(120deg, #e1251b, #6d1611);
+  color: #fff;
+  font-size: 11px;
+}
+
+.zsc_cat_banner b { margin-bottom: 2px; font-size: 16px; }
+
+.zsc_cat_tabs {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  margin-bottom: 10px;
+  scrollbar-width: none;
+}
+
+.zsc_cat_tabs::-webkit-scrollbar { display: none; }
+
+.zsc_cat_tab {
+  flex: none;
+  padding: 4px 13px;
+  border: 0;
+  border-radius: 14px;
+  background: #1c1c1f;
+  color: #a5a5aa;
+  font-size: 12px;
+}
+
+.zsc_cat_tab.zsc_active { background: #e1251b; color: #fff; }
+
+.zsc_cat_grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.zsc_cat_tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 12px 4px;
+  border-radius: 8px;
+  background: #171719;
+  color: #cfcfd3;
+  font-size: 11px;
+  text-align: center;
+}
+
+.zsc_cat_tile i {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  color: #fff;
+  font-size: 17px;
+  font-style: normal;
+  background: linear-gradient(135deg, #3a3a41, #26262b);
+}
+
+/* ============ 搜索 / 列表页 ============ */
+.zsc_searchbar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  background: #0b0b0c;
+}
+
+.zsc_searchbar .zsc_search { flex: 1; }
+.zsc_searchbar .zsc_back { width: 26px; font-size: 24px; }
+
+.zsc_sortbar {
+  position: sticky;
+  top: 48px;
+  z-index: 25;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 8px;
+  background: #0b0b0c;
+  border-bottom: 1px solid #1d1d21;
+}
+
+.zsc_sort_item {
+  padding: 5px 8px;
+  border: 0;
+  background: none;
+  color: #a0a0a6;
+  font-size: 13px;
+}
+
+.zsc_sort_item.zsc_active { color: #ff5a4f; font-weight: 700; }
+
+.zsc_sort_price { display: inline-flex; flex-direction: column; margin-left: 2px; font-size: 8px; line-height: 8px; }
+
+.zsc_list_meta {
+  padding: 8px 12px 2px;
+  color: #85858b;
+  font-size: 11px;
+}
+
+/* ============ 商品详情页 ============ */
+.zsc_detail_tabs {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+  font-size: 14px;
+  color: #9b9ba1;
+}
+
+.zsc_detail_tabs b { color: #fff; }
+
+.zsc_gallery { position: relative; background: #000; }
+
+.zsc_gallery img {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+}
+
+.zsc_gallery_badge {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  padding: 2px 9px;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, .58);
+  color: #fff;
+  font-size: 11px;
+}
+
+.zsc_price_panel {
+  padding: 12px;
+  background: linear-gradient(135deg, #e1251b, #a90f09);
+  color: #fff;
+}
+
+.zsc_price_row { display: flex; align-items: baseline; gap: 8px; }
+.zsc_price_now { font-size: 27px; font-weight: 800; }
+.zsc_price_now small { font-size: 14px; font-weight: 400; }
+.zsc_price_origin { font-size: 12px; opacity: .7; text-decoration: line-through; }
+.zsc_price_sales { margin-left: auto; font-size: 11px; opacity: .9; }
+
+.zsc_price_tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.zsc_price_tags span {
+  padding: 1px 6px;
+  border: 1px solid rgba(255, 255, 255, .55);
+  border-radius: 2px;
+  font-size: 10px;
+}
+
+.zsc_detail_title {
+  padding: 12px;
+  background: #171719;
+  font-size: 15px;
+  line-height: 23px;
+}
+
+.zsc_detail_sub { margin-top: 6px; color: #8f8f95; font-size: 12px; }
+
+.zsc_detail_rows { margin-top: 8px; background: #171719; }
+
+.zsc_detail_row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  border-top: 1px solid #202024;
+  font-size: 13px;
+}
+
+.zsc_detail_row:first-child { border-top: 0; }
+.zsc_detail_row .zsc_label { flex: 0 0 52px; color: #8f8f95; }
+.zsc_detail_row .zsc_value { flex: 1; color: #d8d8dc; font-size: 12.5px; }
+.zsc_detail_row .zsc_arrow { color: #6f6f75; }
+
+.zsc_specs { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+
+.zsc_spec {
+  padding: 6px 11px;
+  border: 1px solid #303035;
+  border-radius: 4px;
+  background: #1c1c1f;
+  color: #cfcfd3;
+  font-size: 12px;
+}
+
+.zsc_spec.zsc_active {
+  border-color: #e1251b;
+  background: rgba(225, 37, 27, .13);
+  color: #ff6a5f;
+}
+
+.zsc_review_ai {
+  margin-top: 10px;
+  padding: 10px;
+  border: 1px solid rgba(225, 37, 27, .3);
+  border-radius: 8px;
+  background: linear-gradient(120deg, rgba(225, 37, 27, .16), rgba(225, 37, 27, .03));
+  color: #e2e2e6;
+  font-size: 12px;
+  line-height: 19px;
+}
+
+.zsc_review_ai b { color: #ff6a5f; }
+
+.zsc_review_tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.zsc_review_tags span {
+  padding: 3px 9px;
+  border-radius: 12px;
+  background: #1c1c1f;
+  color: #b5b5ba;
+  font-size: 11px;
+}
+
+.zsc_review {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid #202024;
+  color: #cfcfd3;
+  font-size: 12.5px;
+  line-height: 20px;
+}
+
+.zsc_review_head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 5px;
+  color: #8f8f95;
+  font-size: 11px;
+}
+
+.zsc_review_head i {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #f0b35a, #e1251b);
+  color: #fff;
+  font-size: 10px;
+  font-style: normal;
+}
+
+.zsc_detail_bar {
+  position: fixed;
+  left: 50%;
+  bottom: 0;
+  z-index: 45;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  max-width: 480px;
+  padding: 8px 10px;
+  background: rgba(16, 16, 18, .98);
+  border-top: 1px solid #232327;
+  transform: translateX(-50%);
+}
+
+.zsc_bar_icon {
+  position: relative;
+  flex: 0 0 46px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  color: #a0a0a6;
+  font-size: 10px;
+}
+
+.zsc_bar_icon .iconfont { font-size: 20px; }
+
+.zsc_bar_btn {
+  flex: 1;
+  height: 40px;
+  border: 0;
+  border-radius: 20px;
+  color: #fff;
+  font-size: 14px;
+}
+
+.zsc_btn_cart { background: #ff9500; }
+.zsc_btn_buy { background: #e1251b; }
+
+/* ============ 购物车 ============ */
+.zsc_cart_tip {
+  margin: 10px 12px;
+  padding: 14px;
+  border-radius: 10px;
+  background: #171719;
+  text-align: center;
+  font-size: 13px;
+  color: #b5b5ba;
+}
+
+.zsc_cart_btns { display: flex; justify-content: center; gap: 10px; margin-top: 12px; }
+
+.zsc_cart_btns a {
+  padding: 7px 18px;
+  border-radius: 18px;
+  font-size: 12px;
+}
+
+.zsc_ghost { border: 1px solid #3a3a40; color: #d8d8dc; }
+.zsc_solid { background: #e1251b; color: #fff; }
+
+.zsc_rank { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+.zsc_rank::-webkit-scrollbar { display: none; }
+.zsc_rank_item { position: relative; flex: 0 0 92px; }
+.zsc_rank_item img { width: 92px; height: 92px; border-radius: 8px; object-fit: cover; }
+.zsc_rank_no {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 8px 0 8px 0;
+  background: #e1251b;
+  color: #fff;
+  font-size: 11px;
+}
+.zsc_rank_item:nth-child(2) .zsc_rank_no { background: #ff9500; }
+.zsc_rank_item:nth-child(3) .zsc_rank_no { background: #c9a063; }
+.zsc_rank_price { margin-top: 4px; color: #ff5a4f; font-size: 13px; font-weight: 700; }
+.zsc_rank_sales { color: #85858b; font-size: 10px; }
+
+.zsc_coupon {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 10px 12px;
+  padding: 12px;
+  border: 1px solid rgba(225, 37, 27, .3);
+  border-radius: 8px;
+  background: linear-gradient(120deg, #2a1110, #1a1a1d);
+  color: #e8c9a0;
+  font-size: 12px;
+}
+
+.zsc_coupon b { font-size: 20px; color: #ff5a4f; }
+.zsc_coupon_tags { display: flex; gap: 4px; margin-top: 4px; }
+.zsc_coupon_tags span {
+  padding: 1px 5px;
+  border-radius: 2px;
+  background: rgba(225, 37, 27, .2);
+  color: #ff8a80;
+  font-size: 10px;
+}
+
+.zsc_cart_item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 8px 12px;
+  padding: 12px;
+  border-radius: 8px;
+  background: #171719;
+}
+
+.zsc_check {
+  position: relative;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border: 1px solid #45454c;
+  border-radius: 50%;
+}
+
+.zsc_check.zsc_checked { border-color: #e1251b; background: #e1251b; }
+.zsc_check.zsc_checked::after {
+  content: "";
+  position: absolute;
+  left: 5px;
+  top: 2px;
+  width: 4px;
+  height: 8px;
+  border: 2px solid #fff;
+  border-top: 0;
+  border-left: 0;
+  transform: rotate(45deg);
+}
+
+.zsc_cart_img { width: 76px; height: 76px; border-radius: 6px; object-fit: cover; }
+.zsc_cart_info { flex: 1; min-width: 0; }
+.zsc_cart_name {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  font-size: 13px;
+  line-height: 19px;
+}
+.zsc_cart_bottom { display: flex; align-items: center; justify-content: space-between; margin-top: 6px; }
+
+.zsc_stepper { display: flex; align-items: center; overflow: hidden; border: 1px solid #303036; border-radius: 4px; }
+.zsc_stepper button { width: 24px; height: 24px; border: 0; background: #1c1c1f; color: #d8d8dc; font-size: 14px; }
+.zsc_stepper span { width: 30px; font-size: 12px; text-align: center; }
+
+.zsc_cart_bar {
+  position: fixed;
+  left: 50%;
+  bottom: 56px;
+  z-index: 44;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  max-width: 480px;
+  height: 52px;
+  padding: 0 12px;
+  background: rgba(16, 16, 18, .98);
+  border-top: 1px solid #232327;
+  font-size: 12px;
+  transform: translateX(-50%);
+}
+.zsc_cart_total { flex: 1; color: #cfcfd3; }
+.zsc_cart_total b { color: #ff5a4f; font-size: 18px; }
+.zsc_cart_pay { height: 36px; padding: 0 20px; border: 0; border-radius: 18px; background: #e1251b; color: #fff; font-size: 14px; }
+
+/* ============ 登录 / 注册 ============ */
+.zsc_auth {
+  min-height: 100vh;
+  padding: 56px 28px 30px;
+  background: radial-gradient(circle at 25% 0%, #3a1110, #0b0b0c 48%);
+}
+
+.zsc_auth_logo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 64px;
+  margin-bottom: 18px;
+  border-radius: 18px;
+  background: #e1251b;
+  color: #fff;
+  font-size: 24px;
+  font-weight: 800;
+}
+
+.zsc_auth h1 { margin: 0 0 6px; font-size: 25px; }
+.zsc_auth_tip { margin: 0 0 28px; color: #8f8f95; font-size: 12px; }
+.zsc_field { margin-bottom: 14px; }
+.zsc_field label { display: block; margin-bottom: 6px; color: #8f8f95; font-size: 11px; }
+.zsc_field input {
+  width: 100%;
+  height: 46px;
+  padding: 0 14px;
+  border: 1px solid #2c2c32;
+  border-radius: 10px;
+  outline: 0;
+  background: #151517;
+  color: #ececef;
+  font-size: 14px;
+}
+.zsc_field input:focus { border-color: #e1251b; }
+.zsc_auth_btn {
+  width: 100%;
+  height: 46px;
+  margin-top: 8px;
+  border: 0;
+  border-radius: 23px;
+  background: #e1251b;
+  color: #fff;
+  font-size: 16px;
+  font-weight: 600;
+}
+.zsc_auth_links { display: flex; justify-content: space-between; margin-top: 14px; color: #9b9ba1; font-size: 12px; }
+.zsc_agree { display: flex; align-items: flex-start; gap: 6px; margin-top: 14px; color: #8f8f95; font-size: 11px; line-height: 17px; }
+.zsc_agree input { margin-top: 2px; accent-color: #e1251b; }
+.zsc_auth_err { min-height: 18px; margin-top: 8px; color: #ff5a4f; font-size: 11px; }
+
+/* ============ 个人中心 ============ */
+.zsc_profile_head {
+  padding: 12px 12px 0;
+  background: linear-gradient(160deg, #2a100e, #0b0b0c 62%);
+}
+
+.zsc_profile_tools { display: flex; justify-content: flex-end; gap: 18px; }
+.zsc_profile_tools a { display: flex; flex-direction: column; align-items: center; gap: 3px; color: #c9c9ce; font-size: 11px; }
+
+.zsc_profile_user { display: flex; align-items: center; gap: 12px; margin-top: 14px; }
+.zsc_avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #ff8a80, #e1251b);
+  color: #fff;
+  font-size: 22px;
+  font-weight: 700;
+}
+.zsc_profile_name { font-size: 17px; font-weight: 700; }
+.zsc_profile_meta { margin-top: 4px; color: #9b9ba1; font-size: 11px; }
+
+.zsc_asset_row { display: grid; grid-template-columns: repeat(5, 1fr); margin-top: 16px; padding: 10px 0; text-align: center; }
+.zsc_asset b { display: block; font-size: 14px; }
+.zsc_asset span { color: #9b9ba1; font-size: 10px; }
+
+.zsc_plus {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: linear-gradient(120deg, #2b2418, #1a1a1d);
+  color: #e9c98f;
+  font-size: 12px;
+}
+.zsc_plus a { padding: 4px 10px; border-radius: 12px; background: #e9c98f; color: #241a0b; font-size: 11px; }
+
+.zsc_data_row { display: flex; justify-content: space-around; margin-top: 10px; padding: 14px 0; background: #171719; }
+.zsc_data_row div { color: #9b9ba1; font-size: 11px; text-align: center; }
+.zsc_data_row b { display: block; margin-bottom: 2px; color: #ececef; font-size: 14px; }
+
+.zsc_order { margin-top: 10px; padding: 12px; background: #171719; }
+.zsc_order_head { display: flex; justify-content: space-between; font-size: 13px; }
+.zsc_order_items { display: grid; grid-template-columns: repeat(5, 1fr); margin-top: 12px; text-align: center; }
+.zsc_order_items a { position: relative; color: #c9c9ce; font-size: 11px; }
+.zsc_order_items i { display: block; margin-bottom: 4px; font-size: 22px; font-style: normal; }
+.zsc_order_items em {
+  position: absolute;
+  top: -4px;
+  right: 8px;
+  min-width: 14px;
+  height: 14px;
+  border-radius: 7px;
+  background: #e1251b;
+  color: #fff;
+  font-size: 9px;
+  font-style: normal;
+  line-height: 14px;
+}
+
+.zsc_services { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+.zsc_service_col { padding: 10px; border-radius: 8px; background: #171719; }
+.zsc_service_col h4 { margin: 0 0 8px; font-size: 12px; }
+.zsc_service_col a { display: block; color: #9b9ba1; font-size: 11px; line-height: 20px; }
+
+.zsc_profile_banners { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+.zsc_profile_banner {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  height: 112px;
+  padding: 10px;
+  border-radius: 8px;
+  color: #fff;
+  font-size: 12px;
+}
+.zsc_profile_banner b { font-size: 15px; }
+
+.zsc_logout {
+  width: calc(100% - 24px);
+  height: 42px;
+  margin: 14px 12px;
+  border: 1px solid #2c2c32;
+  border-radius: 21px;
+  background: transparent;
+  color: #b5b5ba;
+  font-size: 13px;
+}
+
+/* ============ 设置页 ============ */
+.zsc_settings_group { margin: 10px 12px 0; overflow: hidden; border-radius: 10px; background: #171719; }
+.zsc_settings_item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 12px;
+  border-top: 1px solid #202024;
+  color: #e4e4e8;
+  font-size: 13px;
+}
+.zsc_settings_item:first-child { border-top: 0; }
+.zsc_settings_item .zsc_arrow { margin-left: auto; color: #6f6f75; }
+.zsc_settings_item small { margin-left: auto; color: #7f7f85; font-size: 11px; }
+.zsc_settings_title { margin: 18px 16px 6px; color: #85858b; font-size: 11px; }
+.zsc_dark_switch { position: relative; width: 38px; height: 22px; margin-left: auto; border-radius: 11px; background: #e1251b; }
+.zsc_dark_switch::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #fff;
+}
+
+/* ============ 补充：搜索板 / 购物车操作 / 登录返回 ============ */
+.zsc_page_cart { padding-bottom: 130px; }
+
+.zsc_search_board { padding: 2px 12px 16px; }
+.zsc_board_head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 16px 0 10px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.zsc_board_clear { border: 0; background: none; color: #85858b; font-size: 11px; }
+.zsc_chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.zsc_chip {
+  max-width: 100%;
+  padding: 5px 12px;
+  border: 0;
+  border-radius: 14px;
+  background: #1c1c1f;
+  color: #c9c9ce;
+  font-size: 12px;
+}
+.zsc_hot_list { padding: 0 12px; border-radius: 10px; background: #171719; }
+.zsc_hot_item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 0;
+  border-top: 1px solid #202024;
+  color: #d8d8dc;
+  font-size: 13px;
+}
+.zsc_hot_item:first-child { border-top: 0; }
+.zsc_hot_item b { width: 18px; color: #85858b; font-size: 13px; text-align: center; }
+.zsc_hot_item:nth-child(1) b { color: #ff5a4f; }
+.zsc_hot_item:nth-child(2) b { color: #ff9500; }
+.zsc_hot_item:nth-child(3) b { color: #e9c98f; }
+.zsc_hot_tag {
+  margin-left: auto;
+  padding: 1px 5px;
+  border-radius: 2px;
+  background: rgba(225, 37, 27, .16);
+  color: #ff6a5f;
+  font-size: 10px;
+}
+
+.zsc_cart_all { display: flex; align-items: center; gap: 6px; color: #b5b5ba; font-size: 12px; }
+.zsc_cart_del { align-self: flex-start; padding: 0; border: 0; background: none; color: #85858b; font-size: 11px; }
+
+.zsc_cat { height: auto; min-height: calc(100vh - 104px); align-items: flex-start; }
+.zsc_cat_nav { position: sticky; top: 48px; height: calc(100vh - 104px); }
+.zsc_cat_main { min-height: calc(100vh - 104px); }
+
+.zsc_auth { position: relative; max-width: 480px; margin: 0 auto; }
+.zsc_auth_back { position: absolute; left: 16px; top: 14px; color: #c9c9ce; font-size: 28px; line-height: 1; }
+.zsc_sort_price i { font-style: normal; }
+.zsc_profile_user { cursor: pointer; }

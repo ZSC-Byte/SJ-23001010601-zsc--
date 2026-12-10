@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<!--
+  姓名：邹思成 | 学号：23001010601 |
+  时间：2026-12-07 | 大模型：DeepSeek-V4.1-Flash
+  说明：京东移动端模仿——搜索/商品列表页（搜索历史、热搜榜单、筛选排序、商品双列）
+-->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="description" content="京东移动端模仿——搜索与商品列表页">
+  <title>京东商城 - 搜索</title>
+  <link rel="stylesheet" href="fonts/iconfont.css">
+  <link rel="stylesheet" href="css/zsc_main.css">
+  <link rel="stylesheet" href="css/zsc_pages.css">
+</head>
+<body data-page="list">
+<div class="zsc_page">
+
+  <header class="zsc_searchbar">
+    <a class="zsc_back" href="index.html" aria-label="返回首页">‹</a>
+    <div class="zsc_search">
+      <div class="zsc_search_wrap">
+        <input class="zsc_search_input" id="zsc_list_kw" type="search" placeholder="搜索商品 / 品牌 / 店铺" autocomplete="off">
+      </div>
+      <button class="zsc_search_btn" id="zsc_list_btn" type="button">搜索</button>
+    </div>
+  </header>
+
+  <div class="zsc_sortbar" id="zsc_sortbar" aria-label="排序筛选">
+    <button class="zsc_sort_item zsc_active" type="button" data-sort="default">综合</button>
+    <button class="zsc_sort_item" type="button" data-sort="sales">销量</button>
+    <button class="zsc_sort_item" type="button" data-sort="price">价格<span class="zsc_sort_price">↕</span></button>
+    <button class="zsc_sort_item" type="button" data-sort="default">筛选</button>
+  </div>
+
+  <div class="zsc_list_meta" id="zsc_list_meta"></div>
+
+  <section class="zsc_goods" id="zsc_list_grid" aria-label="商品列表"></section>
+
+  <section class="zsc_search_board" id="zsc_search_board" aria-label="搜索发现"></section>
+
+  <footer class="zsc_footer">
+    <div class="zsc_footer_links">
+      <a href="index.html">首页</a>
+      <a href="category.html">分类</a>
+      <a href="cart.html">购物车</a>
+      <a href="login.html">登录</a>
+      <a href="register.html">注册</a>
+      <a href="profile.html">个人中心</a>
+      <a href="settings.html">设置</a>
+    </div>
+    <p>京东移动端模仿 · 高级网页设计I 三级项目</p>
+    <p>邹思成 23001010601</p>
+  </footer>
+
+</div>
+
+<script src="js/zsc_data.js"></script>
+<script src="js/zsc_main.js"></script>
+<script src="js/zsc_pages.js"></script>
+</body>
+</html>

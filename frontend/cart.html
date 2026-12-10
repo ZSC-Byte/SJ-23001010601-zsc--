@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<!--
+  姓名：邹思成 | 学号：23001010601 |
+  时间：2026-12-07 | 大模型：DeepSeek-V4.1-Flash
+  说明：京东移动端模仿——购物车页（空态推荐、优惠券、数量增减、全选与合计）
+-->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="description" content="京东移动端模仿——购物车页">
+  <title>京东商城 - 购物车</title>
+  <link rel="stylesheet" href="fonts/iconfont.css">
+  <link rel="stylesheet" href="css/zsc_main.css">
+  <link rel="stylesheet" href="css/zsc_pages.css">
+</head>
+<body data-page="cart">
+<div class="zsc_page zsc_page_cart">
+
+  <header class="zsc_subheader">
+    <a class="zsc_back" href="index.html" aria-label="返回首页">‹</a>
+    <h1 class="zsc_subtitle">购物车</h1>
+    <span class="zsc_subright" id="zsc_cart_manage">管理</span>
+  </header>
+
+  <!-- 空购物车 -->
+  <div id="zsc_cart_empty">
+    <div class="zsc_cart_tip">
+      购物车还是空的<br>
+      <span style="font-size:11px;color:#85858b">登录后可同步购物车中的商品</span>
+      <div class="zsc_cart_btns">
+        <a class="zsc_ghost" href="login.html">登录</a>
+        <a class="zsc_solid" href="index.html">去逛逛</a>
+      </div>
+    </div>
+    <section class="zsc_card">
+      <div class="zsc_section_head">
+        <h3 class="zsc_section_title">为你推荐</h3>
+        <a class="zsc_section_more" href="list.html">更多 ›</a>
+      </div>
+      <div class="zsc_rank" id="zsc_cart_rank"></div>
+    </section>
+  </div>
+
+  <!-- 已有商品 -->
+  <div id="zsc_cart_filled" style="display:none">
+    <div class="zsc_coupon">
+      <b>¥10</b>
+      <div>
+        <div>满 99 元可用 · 全品类优惠券</div>
+        <div class="zsc_coupon_tags"><span>限品类</span><span>可叠加</span><span>今日有效</span></div>
+      </div>
+    </div>
+    <div id="zsc_cart_list"></div>
+  </div>
+
+  <footer class="zsc_footer">
+    <div class="zsc_footer_links">
+      <a href="index.html">首页</a>
+      <a href="category.html">分类</a>
+      <a href="list.html">商品列表</a>
+      <a href="login.html">登录</a>
+      <a href="register.html">注册</a>
+      <a href="profile.html">个人中心</a>
+      <a href="settings.html">设置</a>
+    </div>
+    <p>京东移动端模仿 · 高级网页设计I 三级项目</p>
+    <p>邹思成 23001010601</p>
+  </footer>
+
+  <div class="zsc_cart_bar" id="zsc_cart_bar" style="display:none">
+    <span class="zsc_cart_all"><i class="zsc_check zsc_checked" id="zsc_cart_all_check"></i>全选</span>
+    <div class="zsc_cart_total">
+      合计：<b>¥<span id="zsc_cart_total">0</span></b>
+      <div style="font-size:10px;color:#85858b">已选 <span id="zsc_cart_count">0</span> 件</div>
+    </div>
+    <button class="zsc_cart_pay" id="zsc_cart_pay" type="button">结算(<span id="zsc_cart_pay_count">0</span>)</button>
+  </div>
+
+  <nav class="zsc_tabbar">
+    <a class="zsc_tabbar_item" data-page="index" href="index.html">
+      <i class="iconfont icon-zsc-shouye"></i><span>首页</span>
+    </a>
+    <a class="zsc_tabbar_item" data-page="category" href="category.html">
+      <i class="iconfont icon-zsc-fenlei"></i><span>分类</span>
+    </a>
+    <a class="zsc_tabbar_item zsc_tabbar_cart" data-page="cart" href="cart.html">
+      <i class="iconfont icon-zsc-gouwuche"></i><span>购物车</span>
+      <em class="zsc_cart_badge" style="display:none">0</em>
+    </a>
+    <a class="zsc_tabbar_item" data-page="profile" href="profile.html">
+      <i class="iconfont icon-zsc-wode"></i><span>我的</span>
+    </a>
+  </nav>
+
+</div>
+
+<script src="js/zsc_data.js"></script>
+<script src="js/zsc_main.js"></script>
+<script src="js/zsc_pages.js"></script>
+</body>
+</html>

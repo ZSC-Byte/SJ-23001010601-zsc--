@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<!--
+  姓名：邹思成 | 学号：23001010601 |
+  时间：2026-12-07 | 大模型：DeepSeek-V4.1-Flash
+  说明：京东移动端模仿——个人中心页（用户信息、资产、订单、服务与活动入口）
+-->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="description" content="京东移动端模仿——个人中心页">
+  <title>京东商城 - 我的</title>
+  <link rel="stylesheet" href="fonts/iconfont.css">
+  <link rel="stylesheet" href="css/zsc_main.css">
+  <link rel="stylesheet" href="css/zsc_pages.css">
+</head>
+<body data-page="profile">
+<div class="zsc_page">
+
+  <header class="zsc_profile_head">
+    <div class="zsc_profile_tools">
+      <a href="list.html">消息</a>
+      <a href="settings.html">设置</a>
+    </div>
+
+    <div class="zsc_profile_user" id="zsc_profile_user">
+      <div class="zsc_avatar" id="zsc_profile_avatar">京</div>
+      <div>
+        <div class="zsc_profile_name" id="zsc_profile_name">登录 / 注册</div>
+        <div class="zsc_profile_meta" id="zsc_profile_meta">登录后享受更多会员权益</div>
+      </div>
+    </div>
+
+    <div class="zsc_asset_row">
+      <a class="zsc_asset" href="javascript:;"><b>1260</b><span>京豆</span></a>
+      <a class="zsc_asset" href="javascript:;"><b>8</b><span>优惠券</span></a>
+      <a class="zsc_asset" href="javascript:;"><b>0.00</b><span>余额</span></a>
+      <a class="zsc_asset" href="javascript:;"><b>5000</b><span>白条</span></a>
+      <a class="zsc_asset" href="javascript:;"><b>3</b><span>红包</span></a>
+    </div>
+
+    <div class="zsc_plus">
+      <span>PLUS 会员 · 全年 360 元运费券</span>
+      <a href="javascript:;">立即开通</a>
+    </div>
+  </header>
+
+  <div class="zsc_data_row">
+    <div><b>26</b>足迹</div>
+    <div><b>18</b>收藏</div>
+    <div><b>9</b>关注</div>
+    <div><b>45</b>种草</div>
+  </div>
+
+  <section class="zsc_order">
+    <div class="zsc_order_head">
+      <b>我的订单</b>
+      <a class="zsc_section_more" href="list.html">全部订单 ›</a>
+    </div>
+    <div class="zsc_order_items">
+      <a href="javascript:;"><i>￥</i>待付款<em>2</em></a>
+      <a href="javascript:;"><i>发</i>待发货</a>
+      <a href="javascript:;"><i>收</i>待收货<em>1</em></a>
+      <a href="javascript:;"><i>评</i>待评价</a>
+      <a href="javascript:;"><i>售</i>退货/售后</a>
+    </div>
+  </section>
+
+  <div class="zsc_services">
+    <div class="zsc_service_col">
+      <h4>我的钱包</h4>
+      <a href="javascript:;">白条</a>
+      <a href="javascript:;">小金库</a>
+      <a href="javascript:;">支付</a>
+    </div>
+    <div class="zsc_service_col">
+      <h4>京东服务</h4>
+      <a href="javascript:;">PLUS 会员</a>
+      <a href="javascript:;">京豆</a>
+      <a href="javascript:;">优惠券</a>
+    </div>
+    <div class="zsc_service_col">
+      <h4>互动游戏</h4>
+      <a href="javascript:;">京豆乐园</a>
+      <a href="javascript:;">种豆得豆</a>
+      <a href="javascript:;">签到</a>
+    </div>
+  </div>
+
+  <div class="zsc_profile_banners">
+    <a class="zsc_profile_banner" href="list.html?tag=秒杀" style="background:linear-gradient(135deg,#7a1f1a,#3a0e0b)">
+      <b>京东秒杀</b><span>整点开抢 · 爆款直降</span>
+    </a>
+    <a class="zsc_profile_banner" href="list.html" style="background:linear-gradient(135deg,#1d3a66,#0e1c33)">
+      <b>京东超市</b><span>满 99 减 10 · 次日达</span>
+    </a>
+  </div>
+
+  <footer class="zsc_footer">
+    <div class="zsc_footer_links">
+      <a href="index.html">首页</a>
+      <a href="category.html">分类</a>
+      <a href="list.html">商品列表</a>
+      <a href="cart.html">购物车</a>
+      <a href="login.html">登录</a>
+      <a href="register.html">注册</a>
+      <a href="settings.html">设置</a>
+    </div>
+    <p>京东移动端模仿 · 高级网页设计I 三级项目</p>
+    <p>邹思成 23001010601</p>
+  </footer>
+
+  <nav class="zsc_tabbar">
+    <a class="zsc_tabbar_item" data-page="index" href="index.html">
+      <i class="iconfont icon-zsc-shouye"></i><span>首页</span>
+    </a>
+    <a class="zsc_tabbar_item" data-page="category" href="category.html">
+      <i class="iconfont icon-zsc-fenlei"></i><span>分类</span>
+    </a>
+    <a class="zsc_tabbar_item zsc_tabbar_cart" data-page="cart" href="cart.html">
+      <i class="iconfont icon-zsc-gouwuche"></i><span>购物车</span>
+      <em class="zsc_cart_badge" style="display:none">0</em>
+    </a>
+    <a class="zsc_tabbar_item" data-page="profile" href="profile.html">
+      <i class="iconfont icon-zsc-wode"></i><span>我的</span>
+    </a>
+  </nav>
+
+</div>
+
+<script src="js/zsc_data.js"></script>
+<script src="js/zsc_main.js"></script>
+<script src="js/zsc_pages.js"></script>
+</body>
+</html>
