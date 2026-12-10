@@ -378,6 +378,66 @@ async function zsc_adminUserDelete(zsc_id) {
   return zsc_result.affectedRows;
 }
 
+async function zsc_findAdmin(zsc_username) {
+  const zsc_rows = await zsc_query(
+    'SELECT zsc_id, zsc_username, zsc_password, zsc_name, zsc_role FROM zsc_admin WHERE zsc_username = ? AND zsc_status = 1',
+    [zsc_username]
+  );
+  return zsc_rows[0] || null;
+}
+
+async function zsc_adminOrderList(zsc_filter) {
+  let zsc_where = 'WHERE 1 = 1';
+  const zsc_params = [];
+  if (zsc_filter.kw) {
+    zsc_where += ' AND (o.zsc_no LIKE ? OR u.zsc_nickname LIKE ? OR u.zsc_phone LIKE ?)';
+    const zsc_like = '%' + zsc_filter.kw + '%';
+    zsc_params.push(zsc_like, zsc_like, zsc_like);
+  }
+  if (zsc_filter.status) {
+    zsc_where += ' AND o.zsc_status = ?';
+    zsc_params.push(zsc_filter.status);
+  }
+  const zsc_totalRows = await zsc_query(
+    'SELECT COUNT(*) AS zsc_total FROM zsc_order o LEFT JOIN zsc_user u ON u.zsc_id = o.zsc_user_id ' + zsc_where,
+    zsc_params
+  );
+  const zsc_size = Math.min(50, Math.max(1, Number(zsc_filter.size) || 8));
+  const zsc_page = Math.max(1, Number(zsc_filter.page) || 1);
+  const zsc_list = await zsc_query(
+    "SELECT o.zsc_no, o.zsc_user_id, o.zsc_total, o.zsc_status, o.zsc_pay_type, DATE_FORMAT(o.zsc_create_time, '%Y-%m-%d %H:%i') AS zsc_create_time, " +
+    'u.zsc_nickname, u.zsc_phone, (SELECT COUNT(*) FROM zsc_order_item i WHERE i.zsc_order_id = o.zsc_id) AS zsc_item_count ' +
+    'FROM zsc_order o LEFT JOIN zsc_user u ON u.zsc_id = o.zsc_user_id ' + zsc_where +
+    ' ORDER BY o.zsc_id DESC LIMIT ' + zsc_size + ' OFFSET ' + ((zsc_page - 1) * zsc_size),
+    zsc_params
+  );
+  return { zsc_list: zsc_list, zsc_total: zsc_totalRows[0].zsc_total, zsc_page: zsc_page, zsc_size: zsc_size };
+}
+
+async function zsc_adminOrderStatus(zsc_no, zsc_status) {
+  const zsc_result = await zsc_query('UPDATE zsc_order SET zsc_status = ? WHERE zsc_no = ?', [zsc_status, zsc_no]);
+  return zsc_result.affectedRows;
+}
+
+async function zsc_adminOrderDelete(zsc_no) {
+  const zsc_rows = await zsc_query('SELECT zsc_id FROM zsc_order WHERE zsc_no = ?', [zsc_no]);
+  if (!zsc_rows.length) return 0;
+  const zsc_orderId = zsc_rows[0].zsc_id;
+  const zsc_conn = await zsc_pool.getConnection();
+  try {
+    await zsc_conn.beginTransaction();
+    await zsc_conn.query('DELETE FROM zsc_order_item WHERE zsc_order_id = ?', [zsc_orderId]);
+    await zsc_conn.query('DELETE FROM zsc_order WHERE zsc_id = ?', [zsc_orderId]);
+    await zsc_conn.commit();
+    return 1;
+  } catch (zsc_e) {
+    await zsc_conn.rollback();
+    throw zsc_e;
+  } finally {
+    zsc_conn.release();
+  }
+}
+
 module.exports = {
   zsc_getBanners,
   zsc_getQuicks,
@@ -408,5 +468,9 @@ module.exports = {
   zsc_adminCategoryDelete,
   zsc_adminUserList,
   zsc_adminUserSave,
-  zsc_adminUserDelete
+  zsc_adminUserDelete,
+  zsc_findAdmin,
+  zsc_adminOrderList,
+  zsc_adminOrderStatus,
+  zsc_adminOrderDelete
 };

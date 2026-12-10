@@ -573,3 +573,90 @@
 - 请求体：`{ "zsc_id": 9 }`
 - 说明：同时清理该用户的购物车与收货地址。
 - 响应示例：`{ "code": 0, "msg": "用户已删除", "data": { "zsc_id": 9 } }`
+
+## 2026-12-10 11:58 后台登录、订单与图片上传
+
+- 鉴权说明：登录成功后返回 `zsc_token`，除 `/api/admin/login` 外的后台接口均需携带请求头 `Authorization: Bearer <zsc_token>`；未登录或过期返回 HTTP 401 与 `{ "code": 401, "msg": "登录已失效，请重新登录" }`。
+- 演示账号：`admin / admin123`。
+
+### 34. 管理员登录
+
+- 路径：`/api/admin/login`
+- 方法：`POST`
+- 请求体：`{ "username": "admin", "password": "admin123" }`
+- 响应示例：
+
+```json
+{
+  "code": 0,
+  "msg": "登录成功",
+  "data": {
+    "zsc_token": "5f2c...",
+    "zsc_admin": { "zsc_id": 1, "zsc_username": "admin", "zsc_name": "邹思成", "zsc_role": "超级管理员" }
+  }
+}
+```
+
+### 35. 当前管理员信息
+
+- 路径：`/api/admin/profile`
+- 方法：`GET`
+- 响应示例：`{ "code": 0, "msg": "success", "data": { "zsc_id": 1, "zsc_username": "admin", "zsc_name": "邹思成", "zsc_role": "超级管理员" } }`
+
+### 36. 退出登录
+
+- 路径：`/api/admin/logout`
+- 方法：`POST`
+- 响应示例：`{ "code": 0, "msg": "已退出登录", "data": null }`
+
+### 37. 商品图片上传
+
+- 路径：`/api/admin/upload`
+- 方法：`POST`
+- 请求体：`{ "zsc_data": "data:image/png;base64,iVBORw0KGgo..." }`
+- 说明：支持 PNG/JPG/WEBP，最大 3MB，保存到 `frontend/images/products/`。
+- 响应示例：`{ "code": 0, "msg": "图片已上传", "data": { "zsc_url": "images/products/zsc_upload_1796874624649_b14102.png" } }`
+
+### 38. 后台订单列表
+
+- 路径：`/api/admin/order/list`
+- 方法：`GET`
+- 请求参数：`kw`（订单号/手机号/昵称）、`status`（待付款/待发货/待收货/已完成）、`page`、`size`
+- 响应示例：
+
+```json
+{
+  "code": 0,
+  "msg": "success",
+  "data": {
+    "zsc_list": [{
+      "zsc_no": "ZSC20261205001",
+      "zsc_nickname": "京东用户8000",
+      "zsc_phone": "13800138000",
+      "zsc_item_count": 2,
+      "zsc_total": "17998.00",
+      "zsc_status": "待收货",
+      "zsc_create_time": "2026-12-05 14:32"
+    }],
+    "zsc_total": 8,
+    "zsc_page": 1,
+    "zsc_size": 8
+  }
+}
+```
+
+### 39. 修改订单状态
+
+- 路径：`/api/admin/order/status`
+- 方法：`POST`
+- 请求体：`{ "orderNo": "ZSC20261205001", "status": "已完成" }`
+- 说明：`status` 仅允许“待付款、待发货、待收货、已完成”。
+- 响应示例：`{ "code": 0, "msg": "订单状态已更新", "data": { "zsc_no": "ZSC20261205001", "zsc_status": "已完成" } }`
+
+### 40. 删除订单
+
+- 路径：`/api/admin/order/delete`
+- 方法：`POST`
+- 请求体：`{ "orderNo": "ZSC20261205001" }`
+- 说明：同时删除订单明细，事务提交。
+- 响应示例：`{ "code": 0, "msg": "订单已删除", "data": { "zsc_no": "ZSC20261205001" } }`

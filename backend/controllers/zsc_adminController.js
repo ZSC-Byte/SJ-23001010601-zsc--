@@ -5,6 +5,43 @@
 */
 const zsc_model = require('../models/zsc_models');
 const zsc_utils = require('../utils/zsc_utils');
+const zsc_adminAuth = require('../services/zsc_adminAuth');
+const zsc_crypto = require('crypto');
+const zsc_fs = require('fs');
+const zsc_path = require('path');
+
+async function zsc_adminLogin(zsc_req, zsc_res) {
+  const zsc_body = zsc_req.body || {};
+  const zsc_username = String(zsc_body.username || '').trim();
+  const zsc_password = String(zsc_body.password || '');
+  if (!zsc_username || !zsc_password) { zsc_utils.zsc_fail(zsc_res, '请输入管理员账号和密码', 400); return; }
+  const zsc_admin = await zsc_model.zsc_findAdmin(zsc_username);
+  const zsc_hash = zsc_crypto.createHash('sha256').update(zsc_password).digest('hex');
+  if (!zsc_admin || zsc_hash !== zsc_admin.zsc_password) {
+    zsc_utils.zsc_fail(zsc_res, '管理员账号或密码错误', 401);
+    return;
+  }
+  const zsc_token = zsc_adminAuth.zsc_createToken(zsc_admin);
+  console.log('[后台] 管理员登录：', zsc_username, zsc_admin.zsc_role);
+  zsc_utils.zsc_ok(zsc_res, {
+    zsc_token: zsc_token,
+    zsc_admin: {
+      zsc_id: zsc_admin.zsc_id,
+      zsc_username: zsc_admin.zsc_username,
+      zsc_name: zsc_admin.zsc_name,
+      zsc_role: zsc_admin.zsc_role
+    }
+  }, '登录成功');
+}
+
+async function zsc_adminProfile(zsc_req, zsc_res) {
+  zsc_utils.zsc_ok(zsc_res, zsc_req.zsc_admin);
+}
+
+async function zsc_adminLogout(zsc_req, zsc_res) {
+  zsc_adminAuth.zsc_destroyToken(zsc_req);
+  zsc_utils.zsc_ok(zsc_res, null, '已退出登录');
+}
 
 async function zsc_adminDashboard(zsc_req, zsc_res) {
   const zsc_data = await zsc_model.zsc_adminStats();
@@ -141,7 +178,61 @@ async function zsc_adminUserDelete(zsc_req, zsc_res) {
   zsc_utils.zsc_ok(zsc_res, { zsc_id: zsc_id }, '用户已删除');
 }
 
+async function zsc_adminOrders(zsc_req, zsc_res) {
+  const zsc_data = await zsc_model.zsc_adminOrderList({
+    kw: zsc_req.query.kw || '',
+    status: zsc_req.query.status || '',
+    page: zsc_req.query.page,
+    size: zsc_req.query.size
+  });
+  console.log('[后台] 订单列表：共', zsc_data.zsc_total, '条，第', zsc_data.zsc_page, '页');
+  zsc_utils.zsc_ok(zsc_res, zsc_data);
+}
+
+async function zsc_adminOrderStatus(zsc_req, zsc_res) {
+  const zsc_body = zsc_req.body || {};
+  const zsc_no = String(zsc_body.orderNo || '').trim();
+  const zsc_status = String(zsc_body.status || '').trim();
+  const zsc_allowed = ['待付款', '待发货', '待收货', '已完成'];
+  if (!zsc_no) { zsc_utils.zsc_fail(zsc_res, '缺少订单号', 400); return; }
+  if (zsc_allowed.indexOf(zsc_status) === -1) { zsc_utils.zsc_fail(zsc_res, '订单状态不合法', 400); return; }
+  const zsc_count = await zsc_model.zsc_adminOrderStatus(zsc_no, zsc_status);
+  if (!zsc_count) { zsc_utils.zsc_fail(zsc_res, '订单不存在', 404); return; }
+  console.log('[后台] 更新订单状态：', zsc_no, zsc_status);
+  zsc_utils.zsc_ok(zsc_res, { zsc_no: zsc_no, zsc_status: zsc_status }, '订单状态已更新');
+}
+
+async function zsc_adminOrderDelete(zsc_req, zsc_res) {
+  const zsc_no = String((zsc_req.body || {}).orderNo || '').trim();
+  if (!zsc_no) { zsc_utils.zsc_fail(zsc_res, '缺少订单号', 400); return; }
+  const zsc_count = await zsc_model.zsc_adminOrderDelete(zsc_no);
+  if (!zsc_count) { zsc_utils.zsc_fail(zsc_res, '订单不存在', 404); return; }
+  console.log('[后台] 删除订单：', zsc_no);
+  zsc_utils.zsc_ok(zsc_res, { zsc_no: zsc_no }, '订单已删除');
+}
+
+async function zsc_adminUpload(zsc_req, zsc_res) {
+  const zsc_data = String((zsc_req.body || {}).zsc_data || '');
+  const zsc_match = /^data:image\/(png|jpeg|jpg|webp);base64,([A-Za-z0-9+/=]+)$/.exec(zsc_data);
+  if (!zsc_match) { zsc_utils.zsc_fail(zsc_res, '仅支持 PNG、JPG、WEBP 图片', 400); return; }
+  const zsc_ext = zsc_match[1].toLowerCase() === 'jpeg' ? 'jpg' : zsc_match[1].toLowerCase();
+  const zsc_buffer = Buffer.from(zsc_match[2], 'base64');
+  if (!zsc_buffer.length || zsc_buffer.length > 3 * 1024 * 1024) {
+    zsc_utils.zsc_fail(zsc_res, '图片大小需在 3MB 以内', 400);
+    return;
+  }
+  const zsc_name = 'zsc_upload_' + Date.now() + '_' + zsc_crypto.randomBytes(3).toString('hex') + '.' + zsc_ext;
+  const zsc_dir = zsc_path.join(__dirname, '..', '..', 'frontend', 'images', 'products');
+  zsc_fs.mkdirSync(zsc_dir, { recursive: true });
+  zsc_fs.writeFileSync(zsc_path.join(zsc_dir, zsc_name), zsc_buffer);
+  console.log('[后台] 上传图片：', zsc_name, zsc_buffer.length, '字节');
+  zsc_utils.zsc_ok(zsc_res, { zsc_url: 'images/products/' + zsc_name }, '图片已上传');
+}
+
 module.exports = {
+  zsc_adminLogin,
+  zsc_adminProfile,
+  zsc_adminLogout,
   zsc_adminDashboard,
   zsc_adminProducts,
   zsc_adminProductSave,
@@ -151,5 +242,9 @@ module.exports = {
   zsc_adminCategoryDelete,
   zsc_adminUsers,
   zsc_adminUserSave,
-  zsc_adminUserDelete
+  zsc_adminUserDelete,
+  zsc_adminOrders,
+  zsc_adminOrderStatus,
+  zsc_adminOrderDelete,
+  zsc_adminUpload
 };

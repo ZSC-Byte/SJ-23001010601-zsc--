@@ -13,6 +13,7 @@ const zsc_order = require('../controllers/zsc_orderController');
 const zsc_cart = require('../controllers/zsc_cartController');
 const zsc_llm = require('../controllers/zsc_llmController');
 const zsc_admin = require('../controllers/zsc_adminController');
+const zsc_adminAuth = require('../services/zsc_adminAuth');
 const zsc_utils = require('../utils/zsc_utils');
 const zsc_async = zsc_utils.zsc_async;
 
@@ -51,6 +52,11 @@ zsc_router.get('/llm/status', zsc_async(zsc_llm.zsc_llmStatus));
 zsc_router.post('/llm/chat', zsc_async(zsc_llm.zsc_llmChat));
 zsc_router.post('/llm/review', zsc_async(zsc_llm.zsc_llmReview));
 
+zsc_router.post('/admin/login', zsc_async(zsc_admin.zsc_adminLogin));
+zsc_router.use('/admin', zsc_adminAuth.zsc_requireAdmin);
+zsc_router.get('/admin/profile', zsc_async(zsc_admin.zsc_adminProfile));
+zsc_router.post('/admin/logout', zsc_async(zsc_admin.zsc_adminLogout));
+zsc_router.post('/admin/upload', zsc_async(zsc_admin.zsc_adminUpload));
 zsc_router.get('/admin/dashboard', zsc_async(zsc_admin.zsc_adminDashboard));
 zsc_router.get('/admin/product/list', zsc_async(zsc_admin.zsc_adminProducts));
 zsc_router.post('/admin/product/save', zsc_async(zsc_admin.zsc_adminProductSave));
@@ -61,5 +67,8 @@ zsc_router.post('/admin/category/delete', zsc_async(zsc_admin.zsc_adminCategoryD
 zsc_router.get('/admin/user/list', zsc_async(zsc_admin.zsc_adminUsers));
 zsc_router.post('/admin/user/save', zsc_async(zsc_admin.zsc_adminUserSave));
 zsc_router.post('/admin/user/delete', zsc_async(zsc_admin.zsc_adminUserDelete));
+zsc_router.get('/admin/order/list', zsc_async(zsc_admin.zsc_adminOrders));
+zsc_router.post('/admin/order/status', zsc_async(zsc_admin.zsc_adminOrderStatus));
+zsc_router.post('/admin/order/delete', zsc_async(zsc_admin.zsc_adminOrderDelete));
 
 module.exports = zsc_router;
