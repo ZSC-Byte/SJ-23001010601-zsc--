@@ -43,3 +43,9 @@
 - 模型：DeepSeek-V4.1-Flash
 - 提示词：继续开发前端页面（确认方向：补齐交易流程页）
 - 执行：新增订单确认页 order.html、我的订单页 orders.html、收货地址页 address.html；购物车“结算”改为携带选中商品进入订单确认；实现地址选择/新增/删除/默认、订单提交（写入 zsc_orders、扣减购物车）、订单状态筛选与支付/取消/确认收货/再次购买；同步更新首页页脚与个人中心入口，浏览器验证下单与地址流程通过。
+
+## 2026-12-10 11:16:07
+
+- 模型：DeepSeek-V4.1-Flash
+- 提示词：https://github.com/ZSC-Byte/SJ-23001010601-zsc--.git 这是我的GitHub仓库地址。然后进行下一步开发
+- 执行：配置 GitHub 远程仓库并推送 main 分支；按既定路径 A 进入后端开发，新建 Express + MySQL 分层结构（config/models/controllers/routes），开放 cors 并托管 frontend；创建 zsc_sj_db 及 10 张表（轮播 8、金刚区 10、分类 8、子分类 40、商品 10、用户 8、地址 8、订单 8、订单明细 16、购物车 8）；实现并验证健康检查、首页、分类、商品、注册登录、地址、订单共 15 个接口，编写 wy_interface.md 与 wy_database.md。
