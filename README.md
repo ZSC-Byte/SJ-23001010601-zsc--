@@ -10,7 +10,16 @@
 
 本项目模仿京东 App 移动端，使用原生 HTML5 / CSS3 / JavaScript 实现前台 13 个页面、1 个独立的管理员登录页与 1 个后台管理页，并通过 Node.js + Express 中间层提供数据接口；前台商品、购物车、地址、订单均已接入后端接口；后台管理提供管理员登录、仪表盘图表以及商品、分类、用户、订单管理与商品图片上传；同时接入硅基流动大语言模型实现 AI 导购与商品 AI 全网评。
 
-## 在线访问（临时演示）
+## 在线访问
+
+### 静态部署（长期有效，无后端接口）
+
+- 地址：https://37ouladvvlyl0mj21y8.traesite.cn
+- 内容：仅发布 frontend/ 静态文件（13 个前台页 + 管理员登录页），可直接浏览页面结构、样式与响应式布局。
+- 限制：未部署 Express 与 MySQL，商品列表、购物车、订单、地址、后台管理等依赖接口的数据区域会为空或提示加载失败；完整功能请使用下方临时穿透地址或本地运行。
+- 可见性：所有人可见。
+
+### 临时穿透（功能完整）
 
 - 前台首页：https://nickname-tony-worthy-grab.trycloudflare.com/index.html
 - 管理员登录：https://nickname-tony-worthy-grab.trycloudflare.com/admin_login.html（账号 admin / admin123）

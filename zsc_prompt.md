@@ -110,6 +110,13 @@
 - 提示词：需要外网能够访问的网址一并推送到GitHub上
 - 执行：使用 cloudflared Quick Tunnel 将本地 8601 服务映射为公网地址 https://nickname-tony-worthy-grab.trycloudflare.com ，验证 /api/health 与 admin_login.html 均可公网访问；在 README 增加“在线访问（临时演示）”章节，说明地址、演示账号与有效条件，并提交推送到 GitHub。
 
+## 2026-12-10 13:59:28
+
+- 模型：DeepSeek-V4.1-Flash
+- 提示词：将静态部署也推送上去。
+- 执行：将 frontend/ 静态文件部署到 Trae 托管（StaticWeb，所有人可见），地址 https://37ouladvvlyl0mj21y8.traesite.cn ，首页返回 200；README 增加“静态部署（长期有效，无后端接口）”说明，与临时穿透地址并列，并提交推送 GitHub。
+
+
 
 
 
