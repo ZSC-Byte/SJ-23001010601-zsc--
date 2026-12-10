@@ -349,3 +349,77 @@
 ```json
 { "code": 0, "msg": "商品已移除", "data": { "zsc_count": 1 } }
 ```
+
+## 2026-12-10 11:38 新增硅基流动 AI 接口
+
+### 21. AI 服务状态
+
+- 路径：`/api/llm/status`
+- 方法：`GET`
+- 响应示例：
+
+```json
+{
+  "code": 0,
+  "msg": "success",
+  "data": {
+    "zsc_ready": true,
+    "zsc_model": "deepseek-ai/DeepSeek-V4.1-Flash",
+    "zsc_provider": "SiliconFlow"
+  }
+}
+```
+
+### 22. AI 导购对话
+
+- 路径：`/api/llm/chat`
+- 方法：`POST`
+- 请求体：
+
+```json
+{
+  "messages": [
+    { "role": "user", "content": "预算 5000 元以内推荐一套 AI 开发板" }
+  ]
+}
+```
+
+- 说明：后端自动追加京东导购系统提示词，最多接收最近 10 条 user/assistant 消息，单条内容截断至 2000 字。
+- 响应示例：
+
+```json
+{
+  "code": 0,
+  "msg": "success",
+  "data": {
+    "zsc_text": "站内暂无 5000 元以内的 AI 开发板，建议明确用途或提高预算……",
+    "zsc_model": "deepseek-ai/DeepSeek-V4.1-Flash",
+    "zsc_usage": { "total_tokens": 924 }
+  }
+}
+```
+
+### 23. 商品 AI 评价总结
+
+- 路径：`/api/llm/review`
+- 方法：`POST`
+- 请求体：`{ "productId": 1 }`
+- 说明：按商品名称、秒杀价、标签、销量生成 60–90 字总结，同一商品在服务运行期间缓存。
+- 响应示例：
+
+```json
+{
+  "code": 0,
+  "msg": "success",
+  "data": {
+    "zsc_summary": "CyberDog 2 智能跟随表现亮眼，开发者版拓展性强……",
+    "zsc_cached": false
+  }
+}
+```
+
+- 失败响应示例：
+
+```json
+{ "code": 1, "msg": "API Key 或模型配置无效，请检查 backend/.env", "data": null }
+```
