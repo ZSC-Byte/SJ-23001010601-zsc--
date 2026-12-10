@@ -12,7 +12,7 @@
   function zsc_money(zsc_num) { return Number(zsc_num).toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
 
   /* ---------- 后端接口封装 ---------- */
-  var zsc_apiBase = location.port === '8601' ? '/api' : 'http://localhost:8601/api';
+  var zsc_apiBase = location.protocol === 'file:' ? 'http://localhost:8601/api' : '/api';
 
   function zsc_apiParse(zsc_label, zsc_res) {
     return zsc_res.json().then(function (zsc_json) {

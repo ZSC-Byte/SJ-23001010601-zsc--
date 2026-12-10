@@ -6,7 +6,7 @@
 (function () {
   'use strict';
 
-  var zsc_apiBase = location.port === '8601' ? '/api' : 'http://localhost:8601/api';
+  var zsc_apiBase = location.protocol === 'file:' ? 'http://localhost:8601/api' : '/api';
   var ZSC_ADMIN_TOKEN = 'zsc_admin_token';
 
   function zsc_$(zsc_sel) { return document.querySelector(zsc_sel); }
