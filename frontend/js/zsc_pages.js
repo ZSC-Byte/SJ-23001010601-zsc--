@@ -455,7 +455,30 @@
       console.log('[详情] 选择规格：', zsc_b.dataset.spec);
     });
 
-    zsc_$('#zsc_review_ai').innerHTML = '<b>AI 全网评</b> 98% 的用户推荐：做工扎实、性能强劲，物流速度与售后满意度高于同价位 92% 的商品。';
+    var zsc_aiBox = zsc_$('#zsc_review_ai');
+    if (zsc_aiBox) {
+      zsc_aiBox.innerHTML = '<div id="zsc_review_ai_text"><b>AI 全网评</b> 98% 的用户推荐：做工扎实、性能强劲，物流速度与售后满意度高于同价位 92% 的商品。</div>' +
+        '<div><button type="button" class="zsc_ai_btn" id="zsc_ai_review_btn">AI 重新总结</button>' +
+        '<a class="zsc_ai_link" href="ai.html">问问 AI 导购 ›</a></div>';
+
+      var zsc_aiReviewBtn = zsc_$('#zsc_ai_review_btn');
+      zsc_aiReviewBtn.addEventListener('click', function () {
+        if (!window.zsc_api) { zsc_tip('后端服务未连接，请先启动 8601 服务'); return; }
+        zsc_aiReviewBtn.disabled = true;
+        zsc_aiReviewBtn.textContent = 'AI 正在总结…';
+        window.zsc_api.post('/llm/review', { productId: zsc_p.zsc_id }).then(function (zsc_data) {
+          zsc_$('#zsc_review_ai_text').innerHTML = '<b>AI 全网评</b> ' + zsc_escapeHtml(zsc_data.zsc_summary);
+          zsc_aiReviewBtn.textContent = '重新生成';
+          console.log('[详情] AI 评价总结：', zsc_data.zsc_summary);
+        }).catch(function (zsc_err) {
+          console.error('[详情] AI 评价失败：', zsc_err.message);
+          zsc_tip('AI 总结失败：' + zsc_err.message);
+          zsc_aiReviewBtn.textContent = 'AI 重新总结';
+        }).then(function () {
+          zsc_aiReviewBtn.disabled = false;
+        });
+      });
+    }
 
     var zsc_add = zsc_$('#zsc_detail_addcart');
     if (zsc_add) {
@@ -1215,6 +1238,79 @@
     });
   }
 
+  function zsc_escapeHtml(zsc_str) {
+    return String(zsc_str == null ? '' : zsc_str).replace(/[&<>"']/g, function (zsc_ch) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[zsc_ch];
+    });
+  }
+
+  function zsc_initAiChat() {
+    var zsc_box = zsc_$('#zsc_ai_chat');
+    var zsc_input = zsc_$('#zsc_ai_input');
+    var zsc_sendBtn = zsc_$('#zsc_ai_send');
+    if (!zsc_box || !zsc_input || !zsc_sendBtn) return;
+
+    var zsc_history = [{
+      role: 'assistant',
+      content: '你好，我是京东 AI 导购。可以告诉我预算和使用场景，我会帮你挑商品、比价格。'
+    }];
+    var zsc_busy = false;
+
+    function zsc_render() {
+      var zsc_html = zsc_history.map(function (zsc_msg) {
+        var zsc_isUser = zsc_msg.role === 'user';
+        return '<div class="zsc_ai_msg ' + (zsc_isUser ? 'zsc_ai_msg_user' : 'zsc_ai_msg_ai') + '">' +
+          '<i>' + (zsc_isUser ? '我' : 'AI') + '</i>' +
+          '<div class="zsc_ai_bubble">' + zsc_escapeHtml(zsc_msg.content) + '</div></div>';
+      }).join('');
+      if (zsc_busy) {
+        zsc_html += '<div class="zsc_ai_msg zsc_ai_msg_ai"><i>AI</i><div class="zsc_ai_bubble zsc_ai_loading">正在思考…</div></div>';
+      }
+      zsc_box.innerHTML = zsc_html;
+      window.scrollTo(0, document.body.scrollHeight);
+    }
+
+    function zsc_ask(zsc_text) {
+      zsc_text = String(zsc_text || '').trim();
+      if (!zsc_text || zsc_busy) return;
+      if (!window.zsc_api) { zsc_tip('后端服务未连接，请先启动 8601 服务'); return; }
+
+      zsc_history.push({ role: 'user', content: zsc_text });
+      zsc_busy = true;
+      zsc_input.value = '';
+      zsc_sendBtn.disabled = true;
+      zsc_render();
+      console.log('[AI 导购] 提问：', zsc_text);
+
+      window.zsc_api.post('/llm/chat', { messages: zsc_history.slice(-10) }).then(function (zsc_data) {
+        zsc_history.push({ role: 'assistant', content: zsc_data.zsc_text || 'AI 暂时没有回复，请换个问法试试。' });
+        console.log('[AI 导购] 回复：', zsc_data.zsc_text);
+      }).catch(function (zsc_err) {
+        console.error('[AI 导购] 调用失败：', zsc_err.message);
+        zsc_history.push({ role: 'assistant', content: '抱歉，AI 服务暂时不可用：' + zsc_err.message });
+        zsc_tip('AI 回复失败');
+      }).then(function () {
+        zsc_busy = false;
+        zsc_sendBtn.disabled = false;
+        zsc_render();
+        zsc_input.focus();
+      });
+    }
+
+    zsc_sendBtn.addEventListener('click', function () { zsc_ask(zsc_input.value); });
+    zsc_input.addEventListener('keydown', function (zsc_e) {
+      if (zsc_e.key === 'Enter') {
+        zsc_e.preventDefault();
+        zsc_ask(zsc_input.value);
+      }
+    });
+    zsc_$$('#zsc_ai_chips .zsc_ai_chip').forEach(function (zsc_chip) {
+      zsc_chip.addEventListener('click', function () { zsc_ask(zsc_chip.dataset.text); });
+    });
+
+    zsc_render();
+  }
+
   document.addEventListener('DOMContentLoaded', function () {
     var zsc_page = document.body.dataset.page;
     if (zsc_page === 'category') zsc_bootCategory();
@@ -1228,6 +1324,7 @@
     else if (zsc_page === 'order') Promise.all([zsc_loadCart(), zsc_refreshAddresses()]).then(zsc_initOrder);
     else if (zsc_page === 'orders') zsc_refreshOrders().then(zsc_initOrders);
     else if (zsc_page === 'address') zsc_refreshAddresses().then(zsc_initAddress);
+    else if (zsc_page === 'ai') zsc_initAiChat();
     zsc_badge();
   });
 })();

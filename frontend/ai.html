@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<!--
+  姓名：邹思成 | 学号：23001010601 |
+  时间：2026-12-10 | 大模型：DeepSeek-V4.1-Flash
+  说明：京东移动端模仿——AI 导购对话页（硅基流动大模型）
+-->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="description" content="京东移动端模仿——AI 导购">
+  <title>京东商城 - AI 导购</title>
+  <link rel="stylesheet" href="fonts/iconfont.css">
+  <link rel="stylesheet" href="css/zsc_main.css">
+  <link rel="stylesheet" href="css/zsc_pages.css">
+</head>
+<body data-page="ai">
+<div class="zsc_page zsc_ai_page">
+
+  <header class="zsc_subheader">
+    <a class="zsc_back" href="index.html" aria-label="返回">‹</a>
+    <div class="zsc_subtitle">AI 导购</div>
+    <span class="zsc_subright">✨</span>
+  </header>
+
+  <main class="zsc_ai_main">
+    <div class="zsc_ai_intro">
+      <b>京东 AI 导购</b>
+      <span>由硅基流动 DeepSeek 模型驱动，可以帮你挑商品、比价格、看场景。</span>
+    </div>
+
+    <div class="zsc_ai_chat" id="zsc_ai_chat"></div>
+
+    <div class="zsc_ai_chips" id="zsc_ai_chips">
+      <button type="button" class="zsc_ai_chip" data-text="预算 5000 元以内，推荐一套 AI 开发板">5000 元内 AI 开发板</button>
+      <button type="button" class="zsc_ai_chip" data-text="CyberDog 2 机器狗值得买吗">机器狗值得买吗</button>
+      <button type="button" class="zsc_ai_chip" data-text="帮我配一台 AI 训练服务器，预算 20 万">20 万训练服务器</button>
+      <button type="button" class="zsc_ai_chip" data-text="量子计算原型机适合哪些使用场景">量子计算适用场景</button>
+    </div>
+
+    <footer class="zsc_footer">
+      <div class="zsc_footer_links">
+        <a href="index.html">首页</a>
+        <a href="category.html">分类</a>
+        <a href="cart.html">购物车</a>
+        <a href="profile.html">个人中心</a>
+      </div>
+      <p>AI 回答由大模型生成，仅供参考</p>
+      <p>邹思成 23001010601</p>
+    </footer>
+  </main>
+
+  <div class="zsc_ai_bar">
+    <input class="zsc_ai_input" id="zsc_ai_input" type="text" maxlength="200" placeholder="问问 AI 导购，比如：预算 1 万买什么">
+    <button class="zsc_ai_send" id="zsc_ai_send" type="button">发送</button>
+  </div>
+
+</div>
+
+<script src="js/zsc_main.js"></script>
+<script src="js/zsc_pages.js"></script>
+</body>
+</html>
