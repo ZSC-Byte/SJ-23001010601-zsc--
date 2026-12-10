@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <symbol id="icon-zsc-shouye" viewBox="0 0 1024 1024">
+    <path fill-rule="evenodd" d="M96,456 L928,456 L512,88 Z M192,456 L192,872 L832,872 L832,456 Z M448,872 L448,616 L576,616 L576,872 Z"/>
+  </symbol>
+  <symbol id="icon-zsc-fenlei" viewBox="0 0 1024 1024">
+    <path d="M128,128 h360 v360 h-360 Z M536,128 h360 v360 h-360 Z M128,536 h360 v360 h-360 Z M536,536 h360 v360 h-360 Z"/>
+  </symbol>
+  <symbol id="icon-zsc-guangguang" viewBox="0 0 1024 1024">
+    <path fill-rule="evenodd" d="M112,512 a400,400 0 1,0 800,0 a400,400 0 1,0 -800,0 Z M192,512 a320,320 0 1,0 640,0 a320,320 0 1,0 -640,0 Z M512,292 L632,512 L512,732 L392,512 Z"/>
+  </symbol>
+  <symbol id="icon-zsc-gouwuche" viewBox="0 0 1024 1024">
+    <path fill-rule="evenodd" d="M80,120 h144 v56 h-144 Z M200,168 h80 v56 h-80 Z M256,224 L928,224 L816,624 L368,624 Z M370,804 a70,70 0 1,0 140,0 a70,70 0 1,0 -140,0 Z M650,804 a70,70 0 1,0 140,0 a70,70 0 1,0 -140,0 Z"/>
+  </symbol>
+  <symbol id="icon-zsc-wode" viewBox="0 0 1024 1024">
+    <path fill-rule="evenodd" d="M352,384 a160,160 0 1,0 320,0 a160,160 0 1,0 -320,0 Z M192,928 L832,928 L832,792 Q512,544 192,792 Z"/>
+  </symbol>
+</svg>

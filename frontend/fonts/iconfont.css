@@ -1,0 +1,25 @@
+/* iconfont 字体图标样式（23001010601 邹思成）
+   使用方式与 iconfont.cn 导出文件一致：
+   <i class="iconfont icon-zsc-shouye"></i> */
+@font-face {
+  font-family: "iconfont";
+  src: url("iconfont.ttf") format("truetype");
+  font-weight: normal;
+  font-style: normal;
+  font-display: block;
+}
+
+.iconfont {
+  font-family: "iconfont" !important;
+  font-size: 16px;
+  font-style: normal;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* 京东移动端下导航五个图标（姓名缩写 zsc） */
+.icon-zsc-shouye:before      { content: "\e601"; } /* 首页 */
+.icon-zsc-fenlei:before      { content: "\e602"; } /* 分类 */
+.icon-zsc-guangguang:before  { content: "\e603"; } /* 逛逛 */
+.icon-zsc-gouwuche:before    { content: "\e604"; } /* 购物车 */
+.icon-zsc-wode:before        { content: "\e605"; } /* 我的 */
