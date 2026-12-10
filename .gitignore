@@ -3,5 +3,6 @@ node_modules/
 .screenshots/
 .trae-html-share-packages/
 *.log
+*.zip
 .DS_Store
 Thumbs.db
