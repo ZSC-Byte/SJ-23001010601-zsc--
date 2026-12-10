@@ -419,8 +419,7 @@ async function zsc_adminOrderStatus(zsc_no, zsc_status) {
   return zsc_result.affectedRows;
 }
 
-async function zsc_adminOrderDelete(zsc_no) {
-  const zsc_rows = await zsc_query('SELECT zsc_id FROM zsc_order WHERE zsc_no = ?', [zsc_no]);
+async function zsc_adminOrderDelete(zsc_no) {  const zsc_rows = await zsc_query('SELECT zsc_id FROM zsc_order WHERE zsc_no = ?', [zsc_no]);
   if (!zsc_rows.length) return 0;
   const zsc_orderId = zsc_rows[0].zsc_id;
   const zsc_conn = await zsc_pool.getConnection();
@@ -436,6 +435,11 @@ async function zsc_adminOrderDelete(zsc_no) {
   } finally {
     zsc_conn.release();
   }
+}
+
+async function zsc_getUserById(zsc_id) {
+  const zsc_rows = await zsc_query('SELECT zsc_id, zsc_phone, zsc_nickname FROM zsc_user WHERE zsc_id = ?', [zsc_id]);
+  return zsc_rows[0] || null;
 }
 
 module.exports = {
@@ -470,6 +474,7 @@ module.exports = {
   zsc_adminUserSave,
   zsc_adminUserDelete,
   zsc_findAdmin,
+  zsc_getUserById,
   zsc_adminOrderList,
   zsc_adminOrderStatus,
   zsc_adminOrderDelete

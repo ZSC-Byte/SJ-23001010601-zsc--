@@ -133,7 +133,7 @@
 
     <!-- 订单管理 -->
     <section class="zsc_admin_view" id="zsc_view_orders">
-      <h2 class="zsc_admin_title">订单管理 <small>筛选、修改状态、删除订单</small></h2>
+      <h2 class="zsc_admin_title">订单管理 <small>搜索、分页、新增、改状态、删除</small></h2>
       <div class="zsc_admin_toolbar">
         <input class="zsc_admin_input" id="zsc_admin_order_kw" type="text" placeholder="搜索订单号、手机号或昵称">
         <select class="zsc_admin_select" id="zsc_admin_order_status">
@@ -144,6 +144,7 @@
           <option value="已完成">已完成</option>
         </select>
         <button class="zsc_admin_btn" id="zsc_admin_order_search" type="button">搜索</button>
+        <button class="zsc_admin_btn zsc_primary" id="zsc_admin_order_add" type="button">＋ 新增订单</button>
       </div>
       <div class="zsc_admin_table_wrap">
         <table class="zsc_admin_table">
@@ -231,6 +232,38 @@
       <div class="zsc_admin_form_foot">
         <button class="zsc_admin_btn" type="button" data-close="zsc_admin_user_modal">取消</button>
         <button class="zsc_admin_btn zsc_primary" type="submit">保存</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- 订单弹窗 -->
+<div class="zsc_admin_modal" id="zsc_admin_order_modal">
+  <div class="zsc_admin_dialog">
+    <h3><span>新增订单</span><button class="zsc_admin_close" type="button" data-close="zsc_admin_order_modal">×</button></h3>
+    <form class="zsc_admin_form" id="zsc_admin_order_form">
+      <div class="zsc_admin_field zsc_full"><label>下单用户</label><select id="zsc_admin_o_user" required></select></div>
+      <div class="zsc_admin_field zsc_full"><label>商品</label><select id="zsc_admin_o_product" required></select></div>
+      <div class="zsc_admin_field"><label>数量</label><input id="zsc_admin_o_qty" type="number" min="1" max="99" step="1" value="1" required></div>
+      <div class="zsc_admin_field"><label>订单状态</label>
+        <select id="zsc_admin_o_status">
+          <option value="待付款">待付款</option>
+          <option value="待发货" selected>待发货</option>
+          <option value="待收货">待收货</option>
+          <option value="已完成">已完成</option>
+        </select>
+      </div>
+      <div class="zsc_admin_field"><label>支付方式</label>
+        <select id="zsc_admin_o_pay">
+          <option value="在线支付">在线支付</option>
+          <option value="货到付款">货到付款</option>
+        </select>
+      </div>
+      <div class="zsc_admin_field zsc_full"><label>收货地址（可选）</label><input id="zsc_admin_o_address" type="text" maxlength="255" placeholder="留空则使用该用户的默认收货地址"></div>
+      <div class="zsc_admin_hint">订单金额按商品现价自动计算，参加秒杀的商品按秒杀价计算。</div>
+      <div class="zsc_admin_form_foot">
+        <button class="zsc_admin_btn" type="button" data-close="zsc_admin_order_modal">取消</button>
+        <button class="zsc_admin_btn zsc_primary" type="submit">创建订单</button>
       </div>
     </form>
   </div>

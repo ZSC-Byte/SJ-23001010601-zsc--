@@ -68,6 +68,7 @@ zsc_router.get('/admin/user/list', zsc_async(zsc_admin.zsc_adminUsers));
 zsc_router.post('/admin/user/save', zsc_async(zsc_admin.zsc_adminUserSave));
 zsc_router.post('/admin/user/delete', zsc_async(zsc_admin.zsc_adminUserDelete));
 zsc_router.get('/admin/order/list', zsc_async(zsc_admin.zsc_adminOrders));
+zsc_router.post('/admin/order/save', zsc_async(zsc_admin.zsc_adminOrderSave));
 zsc_router.post('/admin/order/status', zsc_async(zsc_admin.zsc_adminOrderStatus));
 zsc_router.post('/admin/order/delete', zsc_async(zsc_admin.zsc_adminOrderDelete));
 

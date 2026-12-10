@@ -626,7 +626,59 @@
     });
   }
 
+  function zsc_openOrderModal() {
+    Promise.all([
+      zsc_apiGet('/admin/user/list', { page: 1, size: 50 }),
+      zsc_apiGet('/admin/product/list', { page: 1, size: 50 })
+    ]).then(function (zsc_res) {
+      var zsc_users = zsc_res[0].zsc_list || [];
+      var zsc_products = zsc_res[1].zsc_list || [];
+      if (!zsc_users.length || !zsc_products.length) {
+        zsc_toast('请先准备用户与商品数据');
+        return;
+      }
+      zsc_$('#zsc_admin_o_user').innerHTML = zsc_users.map(function (zsc_u) {
+        return '<option value="' + zsc_u.zsc_id + '">' + zsc_escape(zsc_u.zsc_nickname) + '（' + zsc_escape(zsc_u.zsc_phone) + '）</option>';
+      }).join('');
+      zsc_$('#zsc_admin_o_product').innerHTML = zsc_products.map(function (zsc_p) {
+        var zsc_price = zsc_p.zsc_flash ? zsc_p.zsc_flash_price : zsc_p.zsc_price;
+        return '<option value="' + zsc_p.zsc_id + '">' + zsc_escape(zsc_p.zsc_name) + '　¥' + zsc_money(zsc_price) + '</option>';
+      }).join('');
+      zsc_$('#zsc_admin_o_qty').value = 1;
+      zsc_$('#zsc_admin_o_status').value = '待发货';
+      zsc_$('#zsc_admin_o_pay').value = '在线支付';
+      zsc_$('#zsc_admin_o_address').value = '';
+      zsc_$('#zsc_admin_order_modal').classList.add('zsc_show');
+    }).catch(function (zsc_err) {
+      console.error('[后台] 打开新增订单失败：', zsc_err.message);
+      zsc_toast('加载用户或商品失败：' + zsc_err.message);
+    });
+  }
+
   function zsc_bindOrders() {
+    zsc_$('#zsc_admin_order_add').addEventListener('click', zsc_openOrderModal);
+    zsc_$('#zsc_admin_order_form').addEventListener('submit', function (zsc_e) {
+      zsc_e.preventDefault();
+      var zsc_body = {
+        userId: Number(zsc_$('#zsc_admin_o_user').value),
+        productId: Number(zsc_$('#zsc_admin_o_product').value),
+        qty: Number(zsc_$('#zsc_admin_o_qty').value),
+        status: zsc_$('#zsc_admin_o_status').value,
+        payType: zsc_$('#zsc_admin_o_pay').value,
+        address: zsc_$('#zsc_admin_o_address').value.trim()
+      };
+      zsc_apiPost('/admin/order/save', zsc_body).then(function (zsc_data) {
+        console.log('[后台] 新增订单成功：', zsc_data.zsc_no, zsc_data.zsc_total);
+        zsc_toast('订单已创建：' + zsc_data.zsc_no);
+        zsc_$('#zsc_admin_order_modal').classList.remove('zsc_show');
+        zsc_state.order.page = 1;
+        zsc_loadOrders();
+        zsc_loadDashboard();
+      }).catch(function (zsc_err) {
+        console.error('[后台] 新增订单失败：', zsc_err.message);
+        zsc_toast('创建失败：' + zsc_err.message);
+      });
+    });
     zsc_$('#zsc_admin_order_search').addEventListener('click', function () {
       zsc_state.order.kw = zsc_$('#zsc_admin_order_kw').value.trim();
       zsc_state.order.status = zsc_$('#zsc_admin_order_status').value;

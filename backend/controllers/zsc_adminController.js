@@ -211,6 +211,53 @@ async function zsc_adminOrderDelete(zsc_req, zsc_res) {
   zsc_utils.zsc_ok(zsc_res, { zsc_no: zsc_no }, '订单已删除');
 }
 
+function zsc_adminOrderNo() {
+  const zsc_d = new Date();
+  const zsc_pad = function (zsc_n) { return zsc_n < 10 ? '0' + zsc_n : '' + zsc_n; };
+  const zsc_rand = Math.floor(Math.random() * 90 + 10);
+  return 'ZSC' + zsc_d.getFullYear() + zsc_pad(zsc_d.getMonth() + 1) + zsc_pad(zsc_d.getDate()) +
+    zsc_pad(zsc_d.getHours()) + zsc_pad(zsc_d.getMinutes()) + zsc_pad(zsc_d.getSeconds()) + zsc_rand;
+}
+
+async function zsc_adminOrderSave(zsc_req, zsc_res) {
+  const zsc_body = zsc_req.body || {};
+  const zsc_userId = Number(zsc_body.userId);
+  const zsc_productId = Number(zsc_body.productId);
+  const zsc_qty = Math.min(99, Math.max(1, Number(zsc_body.qty) || 1));
+  const zsc_status = String(zsc_body.status || '待发货').trim();
+  const zsc_payType = String(zsc_body.payType || '在线支付').trim();
+  const zsc_allowed = ['待付款', '待发货', '待收货', '已完成'];
+  if (!zsc_userId) { zsc_utils.zsc_fail(zsc_res, '请选择下单用户', 400); return; }
+  if (!zsc_productId) { zsc_utils.zsc_fail(zsc_res, '请选择商品', 400); return; }
+  if (zsc_allowed.indexOf(zsc_status) === -1) { zsc_utils.zsc_fail(zsc_res, '订单状态不合法', 400); return; }
+  const zsc_user = await zsc_model.zsc_getUserById(zsc_userId);
+  if (!zsc_user) { zsc_utils.zsc_fail(zsc_res, '用户不存在', 404); return; }
+  const zsc_product = await zsc_model.zsc_getProduct(zsc_productId);
+  if (!zsc_product) { zsc_utils.zsc_fail(zsc_res, '商品不存在', 404); return; }
+  const zsc_unit = Number(zsc_product.zsc_flash ? zsc_product.zsc_flash_price : zsc_product.zsc_price);
+  const zsc_total = Number((zsc_unit * zsc_qty).toFixed(2));
+  const zsc_address = await zsc_model.zsc_getDefaultAddress(zsc_userId);
+  const zsc_addressText = String(zsc_body.address || '').trim() ||
+    (zsc_address ? [zsc_address.zsc_name, zsc_address.zsc_phone, zsc_address.zsc_region, zsc_address.zsc_detail].join(' ') : '后台代下单，暂无收货地址');
+  const zsc_no = zsc_adminOrderNo();
+  await zsc_model.zsc_createOrder({
+    zsc_no: zsc_no,
+    zsc_user_id: zsc_userId,
+    zsc_total: zsc_total,
+    zsc_status: zsc_status,
+    zsc_pay_type: zsc_payType,
+    zsc_address: zsc_addressText.slice(0, 255)
+  }, [{
+    zsc_product_id: zsc_product.zsc_id,
+    zsc_name: zsc_product.zsc_name,
+    zsc_price: zsc_unit,
+    zsc_img: zsc_product.zsc_img,
+    zsc_qty: zsc_qty
+  }]);
+  console.log('[后台] 新增订单：', zsc_no, '用户', zsc_userId, '金额', zsc_total);
+  zsc_utils.zsc_ok(zsc_res, { zsc_no: zsc_no, zsc_total: zsc_total }, '订单创建成功');
+}
+
 async function zsc_adminUpload(zsc_req, zsc_res) {
   const zsc_data = String((zsc_req.body || {}).zsc_data || '');
   const zsc_match = /^data:image\/(png|jpeg|jpg|webp);base64,([A-Za-z0-9+/=]+)$/.exec(zsc_data);
@@ -244,6 +291,7 @@ module.exports = {
   zsc_adminUserSave,
   zsc_adminUserDelete,
   zsc_adminOrders,
+  zsc_adminOrderSave,
   zsc_adminOrderStatus,
   zsc_adminOrderDelete,
   zsc_adminUpload
