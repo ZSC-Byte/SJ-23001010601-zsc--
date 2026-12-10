@@ -8,7 +8,7 @@
 
 ## 项目概况
 
-本项目模仿京东 App 移动端，使用原生 HTML5 / CSS3 / JavaScript 实现前台 8 个页面，并通过 Node.js + Express 中间层提供数据接口；后台管理包含商品、分类、用户三个实体的增删改查、搜索、分页与仪表盘图表；同时接入大语言模型实现 AI 导购客服。
+本项目模仿京东 App 移动端，使用原生 HTML5 / CSS3 / JavaScript 实现前台 12 个页面，并通过 Node.js + Express 中间层提供数据接口；前台商品、购物车、地址、订单均已接入后端接口；同时接入硅基流动大语言模型实现 AI 导购与商品 AI 全网评。
 
 ## 技术架构
 
@@ -21,16 +21,21 @@
 
 ## 前台页面
 
-| 页面 | 文件 | 层级 | 主要功能 |
-| --- | --- | --- | --- |
-| 首页 | index.html | 一级 | 搜索、轮播、金刚区、秒杀、推荐商品流 |
-| 分类页 | category.html | 二级 | 左侧分类、右侧频道商品 |
-| 列表/搜索 | list.html | 二级 | 关键词搜索、排序、双列列表 |
-| 商品详情 | detail.html | 三级 | URL 传参 id、规格选择、加入购物车 |
-| 购物车 | cart.html | — | 本地存储、数量修改、合计 |
-| 登录 | login.html | — | 表单校验、登录态保持 |
-| 注册 | register.html | — | 用户名/手机号/密码校验 |
-| 个人中心 | profile.html | — | 用户信息、订单入口、退出登录 |
+| 页面 | 文件 | 主要功能 |
+| --- | --- | --- |
+| 首页 | index.html | 搜索、轮播、金刚区、秒杀、推荐商品流 |
+| 分类页 | category.html | 左侧分类、右侧频道与子分类宫格 |
+| 列表/搜索 | list.html | 关键词搜索、价格/销量排序、空态 |
+| 商品详情 | detail.html | URL 传参 id、规格选择、AI 全网评、加购 |
+| 购物车 | cart.html | 接口加载、勾选、数量修改、合计结算 |
+| 订单确认 | order.html | 收货地址、配送与支付方式、提交订单 |
+| 我的订单 | orders.html | 状态筛选、支付、取消、确认收货 |
+| 收货地址 | address.html | 地址列表、新增、删除、设为默认 |
+| 登录 | login.html | 手机号/密码校验、登录态保持 |
+| 注册 | register.html | 手机号/验证码/密码校验 |
+| 个人中心 | profile.html | 用户信息、资产、订单入口、退出登录 |
+| 设置 | settings.html | 账号信息、深色模式、退出登录 |
+| AI 导购 | ai.html | 硅基流动大模型对话、推荐问题、购物建议 |
 
 ## 本地运行
 
@@ -42,8 +47,11 @@ npm i
 # 2. 配置 backend/.env（数据库与大模型密钥）
 # DB_USER=root
 # DB_PASSWORD=你的密码
-# DB_HOST=localhost
-# DB_NAME=zsc_sanji_db
+# DB_HOST=127.0.0.1
+# DB_NAME=zsc_sj_db
+# SILICONFLOW_API_KEY=你的硅基流动 Key
+# SILICONFLOW_BASE_URL=https://api.siliconflow.cn/v1
+# SILICONFLOW_MODEL=deepseek-ai/DeepSeek-V4.1-Flash
 
 # 3. 启动服务
 npm start
@@ -64,6 +72,6 @@ SJ-23001010601-zsc/
 
 ## 开发记录
 
-- 提示词记录：工作区根目录 `zsc_prompt.md`
+- 提示词记录：项目根目录 `zsc_prompt.md`
 - 接口文档：`backend/wy_interface.md`
 - 数据库文档：`backend/wy_database.md`
