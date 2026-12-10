@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<!--
+  姓名：邹思成 | 学号：23001010601 |
+  时间：2026-12-07 | 大模型：DeepSeek-V4.1-Flash
+  说明：京东移动端模仿——首页（搜索、轮播、金刚区、秒杀、商品选项卡与双列商品流）
+-->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="description" content="京东移动端模仿页面——高级网页设计I三级项目">
+  <title>京东商城 - 首页</title>
+  <link rel="stylesheet" href="fonts/iconfont.css">
+  <link rel="stylesheet" href="css/zsc_main.css">
+</head>
+<body data-page="index">
+<div class="zsc_page">
+
+  <!-- 顶部搜索栏 -->
+  <header class="zsc_header">
+    <span class="zsc_location">北京</span>
+    <div class="zsc_search">
+      <div class="zsc_search_wrap">
+        <input class="zsc_search_input" id="zsc_search_input" type="search" placeholder="AI 机器狗" autocomplete="off">
+      </div>
+      <button class="zsc_search_btn" id="zsc_search_btn" type="button">搜索</button>
+    </div>
+    <a class="zsc_header_msg" href="profile.html">消息</a>
+  </header>
+
+  <!-- 轮播图 -->
+  <section class="zsc_banner" aria-label="促销轮播">
+    <canvas class="zsc_banner_canvas" id="zsc_canvas"></canvas>
+    <div class="zsc_banner_track" id="zsc_banner_track"></div>
+    <div class="zsc_banner_dots" id="zsc_banner_dots"></div>
+  </section>
+
+  <!-- 金刚区 -->
+  <nav class="zsc_quick" id="zsc_quick" aria-label="功能入口"></nav>
+
+  <!-- 京东秒杀 -->
+  <section class="zsc_card">
+    <div class="zsc_section_head">
+      <div class="zsc_flash">
+        <span class="zsc_flash_logo">京东秒杀</span>
+        <span class="zsc_countdown" id="zsc_countdown"></span>
+      </div>
+      <a class="zsc_section_more" href="list.html?tag=秒杀">更多 &gt;</a>
+    </div>
+    <div class="zsc_flash_list" id="zsc_flash_list"></div>
+  </section>
+
+  <!-- 商品选项卡 -->
+  <nav class="zsc_tabs" id="zsc_goods_tabs" aria-label="商品分类"></nav>
+
+  <!-- 双列商品流 -->
+  <section class="zsc_goods" id="zsc_goods_grid" aria-label="推荐商品"></section>
+
+  <!-- 页脚：全部页面入口 -->
+  <footer class="zsc_footer">
+    <div class="zsc_footer_links">
+      <a href="index.html">首页</a>
+      <a href="category.html">分类</a>
+      <a href="list.html">商品列表</a>
+      <a href="cart.html">购物车</a>
+      <a href="login.html">登录</a>
+      <a href="register.html">注册</a>
+      <a href="profile.html">个人中心</a>
+      <a href="settings.html">设置</a>
+    </div>
+    <p>京东移动端模仿 · 高级网页设计I 三级项目</p>
+    <p>邹思成 23001010601</p>
+  </footer>
+
+  <!-- 返回顶部 -->
+  <button class="zsc_back_top" id="zsc_back_top" type="button" aria-label="返回顶部">↑</button>
+
+  <!-- 底部导航 -->
+  <nav class="zsc_tabbar">
+    <a class="zsc_tabbar_item" data-page="index" href="index.html">
+      <i class="iconfont icon-zsc-shouye"></i><span>首页</span>
+    </a>
+    <a class="zsc_tabbar_item" data-page="category" href="category.html">
+      <i class="iconfont icon-zsc-fenlei"></i><span>分类</span>
+    </a>
+    <a class="zsc_tabbar_item zsc_tabbar_cart" data-page="cart" href="cart.html">
+      <i class="iconfont icon-zsc-gouwuche"></i><span>购物车</span>
+      <em class="zsc_cart_badge" style="display:none">0</em>
+    </a>
+    <a class="zsc_tabbar_item" data-page="profile" href="profile.html">
+      <i class="iconfont icon-zsc-wode"></i><span>我的</span>
+    </a>
+  </nav>
+
+</div>
+
+<script src="js/zsc_data.js"></script>
+<script src="js/zsc_main.js"></script>
+</body>
+</html>
