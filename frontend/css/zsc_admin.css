@@ -378,3 +378,14 @@ body.zsc_admin_body { margin: 0; background: #0f0f11; color: #ececef; }
   .zsc_admin_form { grid-template-columns: 1fr; }
   .zsc_admin_input { min-width: 0; flex: 1; }
 }
+
+.zsc_admin_back {
+  margin-top: 2px;
+  text-align: center;
+  font-size: 13px;
+  color: #9a9aa2;
+  text-decoration: none;
+  transition: color .2s ease;
+}
+
+.zsc_admin_back:hover { color: #ff5a4f; }

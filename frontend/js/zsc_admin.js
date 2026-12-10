@@ -85,15 +85,10 @@
     return zsc_hit ? zsc_hit.zsc_name : zsc_key;
   }
 
-  /* ---------- 管理员登录 ---------- */
+  /* ---------- 管理员登录态 ---------- */
   function zsc_showLogin() {
-    zsc_$('#zsc_admin_login').classList.add('zsc_show');
-    zsc_$('#zsc_admin_user').style.display = 'none';
-  }
-
-  function zsc_hideLogin() {
-    zsc_$('#zsc_admin_login').classList.remove('zsc_show');
-    zsc_$('#zsc_admin_user').style.display = 'flex';
+    localStorage.removeItem(ZSC_ADMIN_TOKEN);
+    location.replace('admin_login.html');
   }
 
   function zsc_setAdmin(zsc_info) {
@@ -104,35 +99,11 @@
     zsc_loadCategories().then(function () { zsc_switchView('dashboard'); });
   }
 
-  function zsc_bindLogin() {
-    zsc_$('#zsc_admin_login_form').addEventListener('submit', function (zsc_e) {
-      zsc_e.preventDefault();
-      var zsc_btn = zsc_$('#zsc_admin_login_form button[type="submit"]');
-      var zsc_username = zsc_$('#zsc_admin_login_user').value.trim();
-      var zsc_password = zsc_$('#zsc_admin_login_pass').value;
-      if (!zsc_username || !zsc_password) { zsc_toast('请输入账号和密码'); return; }
-      zsc_btn.disabled = true;
-      zsc_btn.textContent = '登录中…';
-      zsc_apiPost('/admin/login', { username: zsc_username, password: zsc_password }).then(function (zsc_data) {
-        localStorage.setItem(ZSC_ADMIN_TOKEN, zsc_data.zsc_token);
-        zsc_setAdmin(zsc_data.zsc_admin);
-        zsc_hideLogin();
-        zsc_initAdminData();
-        zsc_toast('登录成功');
-      }).catch(function (zsc_err) {
-        console.error('[后台] 登录失败：', zsc_err.message);
-        zsc_toast(zsc_err.message);
-      }).then(function () {
-        zsc_btn.disabled = false;
-        zsc_btn.textContent = '登录';
-      });
-    });
-
+  function zsc_bindLogout() {
     zsc_$('#zsc_admin_logout').addEventListener('click', function () {
       zsc_apiPost('/admin/logout').catch(function () { /* 令牌可能已失效 */ }).then(function () {
         localStorage.removeItem(ZSC_ADMIN_TOKEN);
-        zsc_showLogin();
-        zsc_toast('已退出登录');
+        location.replace('admin_login.html');
       });
     });
   }
@@ -733,23 +704,21 @@
       });
     });
 
-    zsc_bindLogin();
+    zsc_bindLogout();
     zsc_bindProducts();
     zsc_bindCategories();
     zsc_bindUsers();
     zsc_bindOrders();
 
     if (!localStorage.getItem(ZSC_ADMIN_TOKEN)) {
-      zsc_showLogin();
+      location.replace('admin_login.html');
       return;
     }
     zsc_apiGet('/admin/profile').then(function (zsc_info) {
       zsc_setAdmin(zsc_info);
-      zsc_hideLogin();
       zsc_initAdminData();
     }).catch(function (zsc_err) {
       console.error('[后台] 登录态校验失败：', zsc_err.message);
-      localStorage.removeItem(ZSC_ADMIN_TOKEN);
       zsc_showLogin();
     });
   });
