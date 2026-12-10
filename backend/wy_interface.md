@@ -1,0 +1,270 @@
+# 接口文档（wy_interface.md）
+
+> 姓名：邹思成 | 学号：23001010601 | 大模型：DeepSeek-V4.1-Flash
+> 服务地址：http://localhost:8601 ，所有接口以 `/api` 为前缀
+> 统一响应：`{ "code": 0, "msg": "提示信息", "data": ... }`，`code=0` 表示成功
+
+## 2026-12-10 11:16 初始化后端接口
+
+### 1. 健康检查
+
+- 路径：`/api/health`
+- 方法：`GET`
+- 请求参数：无
+- 响应示例：
+
+```json
+{ "code": 0, "msg": "服务正常", "data": { "zsc_db": true, "zsc_time": "2026-12-10T03:14:36.522Z" } }
+```
+
+### 2. 首页轮播
+
+- 路径：`/api/banner/list`
+- 方法：`GET`
+- 请求参数：无
+- 响应示例：
+
+```json
+{
+  "code": 0,
+  "msg": "success",
+  "data": [
+    { "zsc_id": 1, "zsc_title": "京东数码狂欢盛典", "zsc_sub": "爆款直降 满 300 减 50", "zsc_style": "linear-gradient(135deg, #ff512f 0%, #dd2476 100%)", "zsc_tip": "立即抢购" }
+  ]
+}
+```
+
+### 3. 金刚区入口
+
+- 路径：`/api/quick/list`
+- 方法：`GET`
+- 请求参数：无
+- 响应示例：
+
+```json
+{
+  "code": 0,
+  "msg": "success",
+  "data": [
+    { "zsc_id": 1, "zsc_name": "秒杀", "zsc_char": "秒", "zsc_color": "linear-gradient(135deg,#ff7a6b,#e1251b)", "zsc_href": "list.html?tag=秒杀" }
+  ]
+}
+```
+
+### 4. 分类列表（含子分类）
+
+- 路径：`/api/category/list`
+- 方法：`GET`
+- 请求参数：无
+- 响应示例：
+
+```json
+{
+  "code": 0,
+  "msg": "success",
+  "data": [
+    { "zsc_id": 1, "zsc_key": "digital", "zsc_name": "手机数码", "zsc_children": ["手机通讯", "智能穿戴", "机器狗", "AI 硬件", "卫星通信"] }
+  ]
+}
+```
+
+### 5. 商品列表 / 搜索
+
+- 路径：`/api/product/list`
+- 方法：`GET`
+- 请求参数（query）：
+
+| 参数 | 必填 | 说明 | 示例 |
+| --- | --- | --- | --- |
+| kw | 否 | 关键词，匹配名称与标签 | 机器狗 |
+| category | 否 | 分类 key | digital |
+| sort | 否 | 排序：price-asc / price-desc / sales | sales |
+| flash | 否 | 传 1 只看秒杀商品 | 1 |
+
+- 响应示例：
+
+```json
+{
+  "code": 0,
+  "msg": "success",
+  "data": [
+    {
+      "zsc_id": 1,
+      "zsc_name": "CyberDog 2 仿生四足机器狗 智能跟随 开发者版",
+      "zsc_price": 12999,
+      "zsc_origin": 14999,
+      "zsc_img": "images/products/p_robot.jpg",
+      "zsc_tags": ["自营", "次日达"],
+      "zsc_sales": "2.1万+",
+      "zsc_category": "digital",
+      "zsc_flash": true,
+      "zsc_flash_price": 11999,
+      "zsc_stock": 80
+    }
+  ]
+}
+```
+
+### 6. 商品详情
+
+- 路径：`/api/product/detail`
+- 方法：`GET`
+- 请求参数：`id`（query，必填，商品 id）
+- 响应示例：
+
+```json
+{
+  "code": 0,
+  "msg": "success",
+  "data": {
+    "zsc_id": 1,
+    "zsc_name": "CyberDog 2 仿生四足机器狗 智能跟随 开发者版",
+    "zsc_price": 12999,
+    "zsc_origin": 14999,
+    "zsc_img": "images/products/p_robot.jpg",
+    "zsc_tags": ["自营", "次日达"],
+    "zsc_desc": "仿生四足机器人，支持智能跟随与二次开发"
+  }
+}
+```
+
+### 7. 用户注册
+
+- 路径：`/api/user/register`
+- 方法：`POST`
+- 请求体：
+
+```json
+{ "phone": "13900000001", "password": "123456", "nickname": "接口测试用户" }
+```
+
+- 响应示例：
+
+```json
+{ "code": 0, "msg": "注册成功", "data": { "zsc_id": 9, "zsc_phone": "13900000001", "zsc_nickname": "接口测试用户" } }
+```
+
+### 8. 用户登录
+
+- 路径：`/api/user/login`
+- 方法：`POST`
+- 请求体：
+
+```json
+{ "phone": "13800138000", "password": "123456" }
+```
+
+- 响应示例：
+
+```json
+{
+  "code": 0,
+  "msg": "登录成功",
+  "data": { "zsc_id": 1, "zsc_phone": "13800138000", "zsc_nickname": "京东用户8000", "zsc_avatar": "images/products/p_robot.jpg" }
+}
+```
+
+### 9. 收货地址列表
+
+- 路径：`/api/address/list`
+- 方法：`GET`
+- 请求参数：`userId`（query，必填）
+- 响应示例：
+
+```json
+{
+  "code": 0,
+  "msg": "success",
+  "data": [
+    { "zsc_id": 1, "zsc_user_id": 1, "zsc_name": "邹思成", "zsc_phone": "13800138000", "zsc_region": "北京市 朝阳区 望京街道", "zsc_detail": "阜通东大街 6 号院 3 号楼 501", "zsc_default": 1 }
+  ]
+}
+```
+
+### 10. 新增收货地址
+
+- 路径：`/api/address/add`
+- 方法：`POST`
+- 请求体：
+
+```json
+{ "userId": 1, "name": "邹思成", "phone": "13800138000", "region": "北京市 朝阳区 望京街道", "detail": "阜通东大街 6 号院 3 号楼 501", "isDefault": true }
+```
+
+- 响应示例：
+
+```json
+{ "code": 0, "msg": "地址已保存", "data": { "zsc_id": 9 } }
+```
+
+### 11. 删除收货地址
+
+- 路径：`/api/address/delete`
+- 方法：`POST`
+- 请求体：`{ "id": 2, "userId": 1 }`
+- 响应示例：`{ "code": 0, "msg": "地址已删除", "data": { "zsc_id": 2 } }`
+
+### 12. 设为默认地址
+
+- 路径：`/api/address/default`
+- 方法：`POST`
+- 请求体：`{ "id": 2, "userId": 1 }`
+- 响应示例：`{ "code": 0, "msg": "已设为默认地址", "data": { "zsc_id": 2 } }`
+
+### 13. 创建订单
+
+- 路径：`/api/order/create`
+- 方法：`POST`
+- 请求体：
+
+```json
+{
+  "userId": 1,
+  "payType": "在线支付",
+  "items": [
+    { "productId": 1, "qty": 1 },
+    { "productId": 8, "qty": 2 }
+  ]
+}
+```
+
+- 响应示例：
+
+```json
+{ "code": 0, "msg": "下单成功", "data": { "zsc_id": 9, "zsc_no": "ZSC2026121011144828", "zsc_total": 13797 } }
+```
+
+### 14. 订单列表
+
+- 路径：`/api/order/list`
+- 方法：`GET`
+- 请求参数：`userId`（必填）、`status`（可选：全部/待付款/待发货/待收货/已完成）
+- 响应示例：
+
+```json
+{
+  "code": 0,
+  "msg": "success",
+  "data": [
+    {
+      "zsc_id": 1,
+      "zsc_no": "ZSC20261205001",
+      "zsc_user_id": 1,
+      "zsc_total": "17998.00",
+      "zsc_status": "待收货",
+      "zsc_pay_type": "在线支付",
+      "zsc_address": "邹思成 13800138000 北京市 朝阳区 望京街道 阜通东大街 6 号院 3 号楼 501",
+      "zsc_items": [
+        { "zsc_product_id": 1, "zsc_name": "CyberDog 2 仿生四足机器狗 智能跟随 开发者版", "zsc_price": "12999.00", "zsc_qty": 1 }
+      ]
+    }
+  ]
+}
+```
+
+### 15. 更新订单状态
+
+- 路径：`/api/order/status`
+- 方法：`POST`
+- 请求体：`{ "orderNo": "ZSC20261205001", "userId": 1, "status": "已完成" }`
+- 响应示例：`{ "code": 0, "msg": "订单状态已更新", "data": { "zsc_no": "ZSC20261205001", "zsc_status": "已完成" } }`

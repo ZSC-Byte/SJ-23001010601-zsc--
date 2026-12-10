@@ -1,0 +1,41 @@
+/*
+  姓名：邹思成 | 学号：23001010601 |
+  时间：2026-12-10 | 大模型：DeepSeek-V4.1-Flash
+  说明：RESTful 路由定义——所有接口统一挂在 /api 前缀下
+*/
+const zsc_express = require('express');
+const zsc_router = zsc_express.Router();
+const zsc_pool = require('../config/zsc_db');
+const zsc_home = require('../controllers/zsc_homeController');
+const zsc_product = require('../controllers/zsc_productController');
+const zsc_user = require('../controllers/zsc_userController');
+const zsc_order = require('../controllers/zsc_orderController');
+const zsc_utils = require('../utils/zsc_utils');
+const zsc_async = zsc_utils.zsc_async;
+
+zsc_router.get('/health', zsc_async(async function (zsc_req, zsc_res) {
+  const [zsc_rows] = await zsc_pool.query('SELECT 1 AS zsc_ok');
+  console.log('[接口] GET /api/health -> 数据库连接正常');
+  zsc_utils.zsc_ok(zsc_res, { zsc_db: zsc_rows[0].zsc_ok === 1, zsc_time: new Date().toISOString() }, '服务正常');
+}));
+
+zsc_router.get('/banner/list', zsc_async(zsc_home.zsc_bannerList));
+zsc_router.get('/quick/list', zsc_async(zsc_home.zsc_quickList));
+zsc_router.get('/category/list', zsc_async(zsc_home.zsc_categoryList));
+
+zsc_router.get('/product/list', zsc_async(zsc_product.zsc_productList));
+zsc_router.get('/product/detail', zsc_async(zsc_product.zsc_productDetail));
+
+zsc_router.post('/user/register', zsc_async(zsc_user.zsc_register));
+zsc_router.post('/user/login', zsc_async(zsc_user.zsc_login));
+
+zsc_router.get('/address/list', zsc_async(zsc_user.zsc_addressList));
+zsc_router.post('/address/add', zsc_async(zsc_user.zsc_addressAdd));
+zsc_router.post('/address/delete', zsc_async(zsc_user.zsc_addressDelete));
+zsc_router.post('/address/default', zsc_async(zsc_user.zsc_addressDefault));
+
+zsc_router.post('/order/create', zsc_async(zsc_order.zsc_orderCreate));
+zsc_router.get('/order/list', zsc_async(zsc_order.zsc_orderList));
+zsc_router.post('/order/status', zsc_async(zsc_order.zsc_orderStatus));
+
+module.exports = zsc_router;
