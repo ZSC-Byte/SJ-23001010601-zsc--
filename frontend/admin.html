@@ -16,8 +16,23 @@
 </head>
 <body class="zsc_admin_body" data-page="admin">
 
+<div class="zsc_admin_login zsc_show" id="zsc_admin_login">
+  <form class="zsc_admin_login_card" id="zsc_admin_login_form">
+    <h1>京东商城 <span>后台管理</span></h1>
+    <p>请使用管理员账号登录</p>
+    <input class="zsc_admin_input" id="zsc_admin_login_user" type="text" placeholder="管理员账号" value="admin" autocomplete="username" required>
+    <input class="zsc_admin_input" id="zsc_admin_login_pass" type="password" placeholder="登录密码" autocomplete="current-password" required>
+    <button class="zsc_admin_btn zsc_primary" type="submit">登录</button>
+    <small>演示账号：admin / admin123</small>
+  </form>
+</div>
+
 <header class="zsc_admin_header">
   <div class="zsc_admin_brand">京东商城 <span>后台管理</span></div>
+  <div class="zsc_admin_user" id="zsc_admin_user">
+    <span id="zsc_admin_user_name"></span>
+    <button class="zsc_admin_btn" id="zsc_admin_logout" type="button">退出</button>
+  </div>
   <a class="zsc_admin_link" href="index.html">返回前台</a>
 </header>
 
@@ -28,6 +43,7 @@
       <button type="button" data-view="products"><i></i>商品管理</button>
       <button type="button" data-view="categories"><i></i>分类管理</button>
       <button type="button" data-view="users"><i></i>用户管理</button>
+      <button type="button" data-view="orders"><i></i>订单管理</button>
     </nav>
   </aside>
 
@@ -114,6 +130,31 @@
       </div>
       <div class="zsc_admin_pager" id="zsc_admin_user_pager"></div>
     </section>
+
+    <!-- 订单管理 -->
+    <section class="zsc_admin_view" id="zsc_view_orders">
+      <h2 class="zsc_admin_title">订单管理 <small>筛选、修改状态、删除订单</small></h2>
+      <div class="zsc_admin_toolbar">
+        <input class="zsc_admin_input" id="zsc_admin_order_kw" type="text" placeholder="搜索订单号、手机号或昵称">
+        <select class="zsc_admin_select" id="zsc_admin_order_status">
+          <option value="">全部状态</option>
+          <option value="待付款">待付款</option>
+          <option value="待发货">待发货</option>
+          <option value="待收货">待收货</option>
+          <option value="已完成">已完成</option>
+        </select>
+        <button class="zsc_admin_btn" id="zsc_admin_order_search" type="button">搜索</button>
+      </div>
+      <div class="zsc_admin_table_wrap">
+        <table class="zsc_admin_table">
+          <thead>
+            <tr><th>订单号</th><th>用户</th><th>商品数</th><th>金额</th><th>下单时间</th><th>状态</th><th>操作</th></tr>
+          </thead>
+          <tbody id="zsc_admin_order_body"></tbody>
+        </table>
+      </div>
+      <div class="zsc_admin_pager" id="zsc_admin_order_pager"></div>
+    </section>
   </main>
 </div>
 
@@ -126,7 +167,7 @@
       <div class="zsc_admin_field zsc_full"><label>商品名称</label><input id="zsc_admin_p_name" type="text" maxlength="120" required></div>
       <div class="zsc_admin_field"><label>分类</label><select id="zsc_admin_p_category" required></select></div>
       <div class="zsc_admin_field"><label>商品图片</label>
-        <select id="zsc_admin_p_img">
+        <select id="zsc_admin_p_img_select">
           <option value="images/products/p_robot.jpg">机器狗</option>
           <option value="images/products/p_chip.jpg">AI 芯片</option>
           <option value="images/products/p_6g.jpg">6G 基站</option>
@@ -138,6 +179,9 @@
           <option value="images/products/p_satellite.jpg">卫星终端</option>
           <option value="images/products/p_datacenter.jpg">数据中心</option>
         </select>
+        <input id="zsc_admin_p_img" type="hidden">
+        <input id="zsc_admin_p_upload" type="file" accept="image/png,image/jpeg,image/webp">
+        <img class="zsc_admin_img_preview" id="zsc_admin_p_preview" alt="图片预览">
       </div>
       <div class="zsc_admin_field"><label>售价（元）</label><input id="zsc_admin_p_price" type="number" min="0.01" step="0.01" required></div>
       <div class="zsc_admin_field"><label>原价（元）</label><input id="zsc_admin_p_origin" type="number" min="0" step="0.01"></div>

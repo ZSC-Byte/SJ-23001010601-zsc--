@@ -7,13 +7,16 @@
   'use strict';
 
   var zsc_apiBase = location.port === '8601' ? '/api' : 'http://localhost:8601/api';
+  var ZSC_ADMIN_TOKEN = 'zsc_admin_token';
 
   var zsc_state = {
     product: { kw: '', category: '', page: 1, size: 8, total: 0 },
     user: { kw: '', page: 1, size: 8, total: 0 },
+    order: { kw: '', status: '', page: 1, size: 8, total: 0 },
     categories: [],
     products: [],
     users: [],
+    orders: [],
     trend: []
   };
 
@@ -41,6 +44,13 @@
     zsc_box.zsc_timer = setTimeout(function () { zsc_box.classList.remove('zsc_show'); }, 1800);
   }
 
+  function zsc_apiHeaders(zsc_json) {
+    var zsc_headers = zsc_json ? { 'Content-Type': 'application/json' } : {};
+    var zsc_token = localStorage.getItem(ZSC_ADMIN_TOKEN);
+    if (zsc_token) zsc_headers.Authorization = 'Bearer ' + zsc_token;
+    return zsc_headers;
+  }
+
   function zsc_apiGet(zsc_path, zsc_params) {
     var zsc_query = [];
     Object.keys(zsc_params || {}).forEach(function (zsc_key) {
@@ -50,13 +60,13 @@
       }
     });
     var zsc_url = zsc_apiBase + zsc_path + (zsc_query.length ? '?' + zsc_query.join('&') : '');
-    return fetch(zsc_url).then(function (zsc_res) { return zsc_parse(zsc_path, zsc_res); });
+    return fetch(zsc_url, { headers: zsc_apiHeaders(false) }).then(function (zsc_res) { return zsc_parse(zsc_path, zsc_res); });
   }
 
   function zsc_apiPost(zsc_path, zsc_body) {
     return fetch(zsc_apiBase + zsc_path, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: zsc_apiHeaders(true),
       body: JSON.stringify(zsc_body || {})
     }).then(function (zsc_res) { return zsc_parse(zsc_path, zsc_res); });
   }
@@ -64,6 +74,7 @@
   function zsc_parse(zsc_path, zsc_res) {
     return zsc_res.json().then(function (zsc_json) {
       console.log('[后台接口]', zsc_path, zsc_json);
+      if (zsc_json.code === 401) zsc_showLogin();
       if (zsc_json.code !== 0) throw new Error(zsc_json.msg || '接口请求失败');
       return zsc_json.data;
     });
@@ -72,6 +83,58 @@
   function zsc_categoryName(zsc_key) {
     var zsc_hit = zsc_state.categories.filter(function (zsc_c) { return zsc_c.zsc_key === zsc_key; })[0];
     return zsc_hit ? zsc_hit.zsc_name : zsc_key;
+  }
+
+  /* ---------- 管理员登录 ---------- */
+  function zsc_showLogin() {
+    zsc_$('#zsc_admin_login').classList.add('zsc_show');
+    zsc_$('#zsc_admin_user').style.display = 'none';
+  }
+
+  function zsc_hideLogin() {
+    zsc_$('#zsc_admin_login').classList.remove('zsc_show');
+    zsc_$('#zsc_admin_user').style.display = 'flex';
+  }
+
+  function zsc_setAdmin(zsc_info) {
+    zsc_$('#zsc_admin_user_name').textContent = zsc_info.zsc_name + ' · ' + zsc_info.zsc_role;
+  }
+
+  function zsc_initAdminData() {
+    zsc_loadCategories().then(function () { zsc_switchView('dashboard'); });
+  }
+
+  function zsc_bindLogin() {
+    zsc_$('#zsc_admin_login_form').addEventListener('submit', function (zsc_e) {
+      zsc_e.preventDefault();
+      var zsc_btn = zsc_$('#zsc_admin_login_form button[type="submit"]');
+      var zsc_username = zsc_$('#zsc_admin_login_user').value.trim();
+      var zsc_password = zsc_$('#zsc_admin_login_pass').value;
+      if (!zsc_username || !zsc_password) { zsc_toast('请输入账号和密码'); return; }
+      zsc_btn.disabled = true;
+      zsc_btn.textContent = '登录中…';
+      zsc_apiPost('/admin/login', { username: zsc_username, password: zsc_password }).then(function (zsc_data) {
+        localStorage.setItem(ZSC_ADMIN_TOKEN, zsc_data.zsc_token);
+        zsc_setAdmin(zsc_data.zsc_admin);
+        zsc_hideLogin();
+        zsc_initAdminData();
+        zsc_toast('登录成功');
+      }).catch(function (zsc_err) {
+        console.error('[后台] 登录失败：', zsc_err.message);
+        zsc_toast(zsc_err.message);
+      }).then(function () {
+        zsc_btn.disabled = false;
+        zsc_btn.textContent = '登录';
+      });
+    });
+
+    zsc_$('#zsc_admin_logout').addEventListener('click', function () {
+      zsc_apiPost('/admin/logout').catch(function () { /* 令牌可能已失效 */ }).then(function () {
+        localStorage.removeItem(ZSC_ADMIN_TOKEN);
+        zsc_showLogin();
+        zsc_toast('已退出登录');
+      });
+    });
   }
 
   /* ---------- 导航 ---------- */
@@ -86,6 +149,7 @@
     else if (zsc_view === 'products') zsc_loadProducts();
     else if (zsc_view === 'categories') zsc_loadCategoriesForTable();
     else if (zsc_view === 'users') zsc_loadUsers();
+    else if (zsc_view === 'orders') zsc_loadOrders();
   }
 
   /* ---------- 仪表盘 ---------- */
@@ -265,7 +329,13 @@
     zsc_$('#zsc_admin_p_id').value = zsc_p.zsc_id || '';
     zsc_$('#zsc_admin_p_name').value = zsc_p.zsc_name || '';
     zsc_$('#zsc_admin_p_category').value = zsc_p.zsc_category || (zsc_state.categories[0] && zsc_state.categories[0].zsc_key) || '';
-    zsc_$('#zsc_admin_p_img').value = zsc_p.zsc_img || 'images/products/p_robot.jpg';
+    var zsc_img = zsc_p.zsc_img || 'images/products/p_robot.jpg';
+    zsc_$('#zsc_admin_p_img').value = zsc_img;
+    var zsc_imgSelect = zsc_$('#zsc_admin_p_img_select');
+    var zsc_hasImg = Array.prototype.some.call(zsc_imgSelect.options, function (zsc_opt) { return zsc_opt.value === zsc_img; });
+    zsc_imgSelect.value = zsc_hasImg ? zsc_img : 'images/products/p_robot.jpg';
+    zsc_$('#zsc_admin_p_preview').src = zsc_img;
+    zsc_$('#zsc_admin_p_upload').value = '';
     zsc_$('#zsc_admin_p_price').value = zsc_p.zsc_price || '';
     zsc_$('#zsc_admin_p_origin').value = zsc_p.zsc_origin_price || '';
     zsc_$('#zsc_admin_p_stock').value = zsc_p.zsc_stock == null ? 100 : zsc_p.zsc_stock;
@@ -289,6 +359,32 @@
       if (zsc_e.key === 'Enter') zsc_$('#zsc_admin_product_search').click();
     });
     zsc_$('#zsc_admin_product_add').addEventListener('click', function () { zsc_openProductModal(null); });
+
+    zsc_$('#zsc_admin_p_img_select').addEventListener('change', function () {
+      zsc_$('#zsc_admin_p_img').value = this.value;
+      zsc_$('#zsc_admin_p_preview').src = this.value;
+    });
+
+    zsc_$('#zsc_admin_p_upload').addEventListener('change', function () {
+      var zsc_file = this.files && this.files[0];
+      if (!zsc_file) return;
+      if (zsc_file.size > 3 * 1024 * 1024) { zsc_toast('图片不能超过 3MB'); this.value = ''; return; }
+      var zsc_reader = new FileReader();
+      var zsc_input = this;
+      zsc_reader.onload = function () {
+        zsc_apiPost('/admin/upload', { zsc_data: zsc_reader.result }).then(function (zsc_data) {
+          zsc_$('#zsc_admin_p_img').value = zsc_data.zsc_url;
+          zsc_$('#zsc_admin_p_preview').src = zsc_data.zsc_url;
+          zsc_toast('图片已上传');
+          console.log('[后台] 图片地址：', zsc_data.zsc_url);
+        }).catch(function (zsc_err) {
+          console.error('[后台] 图片上传失败：', zsc_err.message);
+          zsc_toast('上传失败：' + zsc_err.message);
+          zsc_input.value = '';
+        });
+      };
+      zsc_reader.readAsDataURL(zsc_file);
+    });
 
     zsc_$('#zsc_admin_product_body').addEventListener('click', function (zsc_e) {
       var zsc_edit = zsc_e.target.closest('[data-edit]');
@@ -498,6 +594,77 @@
     });
   }
 
+  /* ---------- 订单管理 ---------- */
+  function zsc_loadOrders() {
+    var zsc_s = zsc_state.order;
+    zsc_apiGet('/admin/order/list', {
+      kw: zsc_s.kw, status: zsc_s.status, page: zsc_s.page, size: zsc_s.size
+    }).then(function (zsc_data) {
+      zsc_s.total = zsc_data.zsc_total;
+      zsc_s.page = zsc_data.zsc_page;
+      zsc_state.orders = zsc_data.zsc_list || [];
+      var zsc_statuses = ['待付款', '待发货', '待收货', '已完成'];
+      zsc_$('#zsc_admin_order_body').innerHTML = zsc_state.orders.length ? zsc_state.orders.map(function (zsc_o) {
+        var zsc_opts = zsc_statuses.map(function (zsc_st) {
+          return '<option value="' + zsc_st + '"' + (zsc_o.zsc_status === zsc_st ? ' selected' : '') + '>' + zsc_st + '</option>';
+        }).join('');
+        return '<tr><td>' + zsc_escape(zsc_o.zsc_no) + '</td>' +
+          '<td>' + zsc_escape(zsc_o.zsc_nickname || '未知用户') + '<br><em style="color:#7f7f85;font-style:normal">' + zsc_escape(zsc_o.zsc_phone || '') + '</em></td>' +
+          '<td>' + zsc_o.zsc_item_count + '</td><td>¥' + zsc_money(zsc_o.zsc_total) + '</td>' +
+          '<td>' + zsc_escape(zsc_o.zsc_create_time) + '</td>' +
+          '<td><select class="zsc_admin_status_select" data-ostatus="' + zsc_escape(zsc_o.zsc_no) + '">' + zsc_opts + '</select></td>' +
+          '<td><div class="zsc_admin_actions"><button type="button" data-osave="' + zsc_escape(zsc_o.zsc_no) + '">更新</button>' +
+          '<button type="button" class="zsc_del" data-odel="' + zsc_escape(zsc_o.zsc_no) + '">删除</button></div></td></tr>';
+      }).join('') : '<tr><td colspan="7"><div class="zsc_admin_empty">暂无订单</div></td></tr>';
+      zsc_renderPager('#zsc_admin_order_pager', zsc_s, function (zsc_page) {
+        zsc_s.page = zsc_page;
+        zsc_loadOrders();
+      });
+    }).catch(function (zsc_err) {
+      console.error('[后台] 订单加载失败：', zsc_err.message);
+      zsc_toast('订单加载失败：' + zsc_err.message);
+    });
+  }
+
+  function zsc_bindOrders() {
+    zsc_$('#zsc_admin_order_search').addEventListener('click', function () {
+      zsc_state.order.kw = zsc_$('#zsc_admin_order_kw').value.trim();
+      zsc_state.order.status = zsc_$('#zsc_admin_order_status').value;
+      zsc_state.order.page = 1;
+      zsc_loadOrders();
+    });
+    zsc_$('#zsc_admin_order_kw').addEventListener('keydown', function (zsc_e) {
+      if (zsc_e.key === 'Enter') zsc_$('#zsc_admin_order_search').click();
+    });
+
+    zsc_$('#zsc_admin_order_body').addEventListener('click', function (zsc_e) {
+      var zsc_save = zsc_e.target.closest('[data-osave]');
+      if (zsc_save) {
+        var zsc_tr = zsc_save.closest('tr');
+        var zsc_sel = zsc_tr.querySelector('[data-ostatus]');
+        zsc_apiPost('/admin/order/status', { orderNo: zsc_sel.dataset.ostatus, status: zsc_sel.value }).then(function () {
+          zsc_toast('订单状态已更新');
+          zsc_loadOrders();
+        }).catch(function (zsc_err) {
+          console.error('[后台] 更新订单失败：', zsc_err.message);
+          zsc_toast('更新失败：' + zsc_err.message);
+        });
+        return;
+      }
+      var zsc_del = zsc_e.target.closest('[data-odel]');
+      if (zsc_del) {
+        if (!window.confirm('确定删除该订单吗？订单明细会一并删除。')) return;
+        zsc_apiPost('/admin/order/delete', { orderNo: zsc_del.dataset.odel }).then(function () {
+          zsc_toast('订单已删除');
+          zsc_loadOrders();
+        }).catch(function (zsc_err) {
+          console.error('[后台] 删除订单失败：', zsc_err.message);
+          zsc_toast('删除失败：' + zsc_err.message);
+        });
+      }
+    });
+  }
+
   /* ---------- 初始化 ---------- */
   document.addEventListener('DOMContentLoaded', function () {
     zsc_$$('#zsc_admin_nav button').forEach(function (zsc_btn) {
@@ -514,9 +681,24 @@
       });
     });
 
+    zsc_bindLogin();
     zsc_bindProducts();
     zsc_bindCategories();
     zsc_bindUsers();
-    zsc_loadCategories().then(function () { zsc_loadDashboard(); });
+    zsc_bindOrders();
+
+    if (!localStorage.getItem(ZSC_ADMIN_TOKEN)) {
+      zsc_showLogin();
+      return;
+    }
+    zsc_apiGet('/admin/profile').then(function (zsc_info) {
+      zsc_setAdmin(zsc_info);
+      zsc_hideLogin();
+      zsc_initAdminData();
+    }).catch(function (zsc_err) {
+      console.error('[后台] 登录态校验失败：', zsc_err.message);
+      localStorage.removeItem(ZSC_ADMIN_TOKEN);
+      zsc_showLogin();
+    });
   });
 })();
