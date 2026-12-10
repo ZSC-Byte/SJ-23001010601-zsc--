@@ -767,3 +767,188 @@
 .zsc_auth_back { position: absolute; left: 16px; top: 14px; color: #c9c9ce; font-size: 28px; line-height: 1; }
 .zsc_sort_price i { font-style: normal; }
 .zsc_profile_user { cursor: pointer; }
+
+/* ============ 交易流程：订单确认 / 我的订单 / 收货地址 ============ */
+.zsc_empty { padding: 40px 12px; color: #85858b; font-size: 12px; text-align: center; }
+.zsc_page_order { padding-bottom: 80px; }
+
+.zsc_checkout_addr {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 10px 12px;
+  padding: 14px 12px;
+  border-radius: 10px;
+  background: #171719;
+}
+.zsc_checkout_addr_info { flex: 1; min-width: 0; }
+.zsc_checkout_addr_name { font-size: 13px; font-weight: 600; }
+.zsc_checkout_addr_name span { margin-left: 8px; color: #b5b5ba; font-size: 12px; font-weight: 400; }
+.zsc_checkout_addr_line { margin-top: 5px; color: #9b9ba1; font-size: 11px; line-height: 17px; }
+.zsc_checkout_addr .zsc_arrow { color: #6f6f75; font-size: 18px; }
+
+.zsc_checkout_goods { margin: 10px 12px; padding: 12px; border-radius: 10px; background: #171719; }
+.zsc_checkout_item { display: flex; gap: 10px; padding: 9px 0; border-top: 1px solid #202024; }
+.zsc_checkout_item:first-child { border-top: 0; }
+.zsc_checkout_item img { flex: none; width: 64px; height: 64px; border-radius: 6px; object-fit: cover; }
+.zsc_checkout_item_info { flex: 1; min-width: 0; }
+.zsc_checkout_item_name {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  font-size: 12.5px;
+  line-height: 18px;
+}
+.zsc_checkout_item_meta { display: flex; align-items: center; justify-content: space-between; margin-top: 6px; color: #9b9ba1; font-size: 11px; }
+.zsc_checkout_item_meta b { color: #ff5a4f; font-size: 14px; }
+
+.zsc_checkout_rows { margin: 10px 12px; overflow: hidden; border-radius: 10px; background: #171719; }
+.zsc_checkout_row { display: flex; align-items: center; gap: 10px; padding: 13px 12px; border-top: 1px solid #202024; font-size: 12.5px; }
+.zsc_checkout_row:first-child { border-top: 0; }
+.zsc_checkout_row .zsc_label { flex: none; color: #8f8f95; }
+.zsc_checkout_row .zsc_value { flex: 1; color: #d8d8dc; text-align: right; }
+.zsc_pay_ways { display: flex; gap: 8px; margin-left: auto; }
+.zsc_pay_way {
+  padding: 5px 10px;
+  border: 1px solid #303035;
+  border-radius: 4px;
+  background: #1c1c1f;
+  color: #b5b5ba;
+  font-size: 11px;
+}
+.zsc_pay_way.zsc_active { border-color: #e1251b; color: #ff6a5f; }
+
+.zsc_order_bar {
+  position: fixed;
+  left: 50%;
+  bottom: 0;
+  z-index: 45;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  max-width: 480px;
+  height: 56px;
+  padding: 0 12px;
+  background: rgba(16, 16, 18, .98);
+  border-top: 1px solid #232327;
+  transform: translateX(-50%);
+}
+.zsc_order_bar .zsc_cart_total { flex: 1; color: #cfcfd3; }
+.zsc_order_bar .zsc_cart_total b { color: #ff5a4f; font-size: 18px; }
+.zsc_order_submit {
+  height: 38px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: 19px;
+  background: #e1251b;
+  color: #fff;
+  font-size: 14px;
+}
+
+.zsc_orders_tabs { display: flex; gap: 4px; margin: 8px 12px 0; }
+.zsc_orders_tab {
+  flex: 1;
+  padding: 7px 0;
+  border: 0;
+  border-radius: 15px;
+  background: #1c1c1f;
+  color: #9b9ba1;
+  font-size: 12px;
+}
+.zsc_orders_tab.zsc_active { background: #e1251b; color: #fff; }
+
+.zsc_order_card { margin: 10px 12px; padding: 12px; border-radius: 10px; background: #171719; }
+.zsc_order_card_head { display: flex; align-items: center; justify-content: space-between; color: #85858b; font-size: 11px; }
+.zsc_order_status { color: #ff6a5f; font-size: 12px; font-weight: 600; }
+.zsc_order_goods { display: flex; gap: 8px; margin-top: 10px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+.zsc_order_goods::-webkit-scrollbar { display: none; }
+.zsc_order_goods img { flex: none; width: 64px; height: 64px; border-radius: 6px; object-fit: cover; }
+.zsc_order_goods_more {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 6px;
+  background: #1c1c1f;
+  color: #85858b;
+  font-size: 11px;
+}
+.zsc_order_card_foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid #202024;
+  color: #b5b5ba;
+  font-size: 12px;
+}
+.zsc_order_card_foot b { color: #ff5a4f; font-size: 15px; }
+.zsc_order_actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 10px; }
+.zsc_order_actions button {
+  height: 30px;
+  padding: 0 14px;
+  border: 1px solid #3a3a40;
+  border-radius: 15px;
+  background: none;
+  color: #d8d8dc;
+  font-size: 12px;
+}
+.zsc_order_actions button.zsc_primary { border-color: #e1251b; background: #e1251b; color: #fff; }
+
+.zsc_addr { margin: 10px 12px; padding: 12px; border-radius: 10px; background: #171719; }
+.zsc_addr.zsc_active { border: 1px solid rgba(225, 37, 27, .5); }
+.zsc_addr_head { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; }
+.zsc_addr_head span { color: #b5b5ba; font-size: 12px; font-weight: 400; }
+.zsc_addr_default {
+  padding: 1px 5px;
+  border-radius: 2px;
+  background: rgba(225, 37, 27, .16);
+  color: #ff6a5f;
+  font-size: 10px;
+  font-weight: 400;
+}
+.zsc_addr_detail { margin-top: 6px; color: #9b9ba1; font-size: 12px; line-height: 18px; }
+.zsc_addr_actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 14px;
+  margin-top: 10px;
+  padding-top: 9px;
+  border-top: 1px solid #202024;
+}
+.zsc_addr_actions button { padding: 0; border: 0; background: none; color: #85858b; font-size: 11px; }
+.zsc_addr_actions button.zsc_primary { color: #ff6a5f; }
+
+.zsc_addr_form { margin: 10px 12px; padding: 12px; border-radius: 10px; background: #171719; }
+.zsc_addr_form h3 { margin: 0 0 10px; font-size: 13px; }
+.zsc_addr_input {
+  width: 100%;
+  height: 40px;
+  margin-bottom: 8px;
+  padding: 0 12px;
+  border: 1px solid #2c2c32;
+  border-radius: 8px;
+  outline: 0;
+  background: #151517;
+  color: #ececef;
+  font-size: 13px;
+}
+.zsc_addr_input:focus { border-color: #e1251b; }
+.zsc_addr_submit { width: 100%; height: 40px; border: 0; border-radius: 20px; background: #e1251b; color: #fff; font-size: 14px; }
+.zsc_addr_add {
+  display: block;
+  width: calc(100% - 24px);
+  height: 42px;
+  margin: 12px;
+  border: 1px dashed #3a3a40;
+  border-radius: 10px;
+  background: none;
+  color: #c9c9ce;
+  font-size: 13px;
+}
+.zsc_addr_tip { margin: 0 12px 10px; color: #85858b; font-size: 11px; line-height: 18px; }

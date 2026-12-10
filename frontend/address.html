@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<!--
+  姓名：邹思成 | 学号：23001010601 |
+  时间：2026-12-10 | 大模型：DeepSeek-V4.1-Flash
+  说明：京东移动端模仿——收货地址页（地址列表、设为默认、删除与新增地址）
+-->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="description" content="京东移动端模仿——收货地址页">
+  <title>京东商城 - 收货地址</title>
+  <link rel="stylesheet" href="fonts/iconfont.css">
+  <link rel="stylesheet" href="css/zsc_main.css">
+  <link rel="stylesheet" href="css/zsc_pages.css">
+</head>
+<body data-page="address">
+<div class="zsc_page">
+
+  <header class="zsc_subheader">
+    <a class="zsc_back" href="javascript:history.back()" aria-label="返回">‹</a>
+    <h1 class="zsc_subtitle">收货地址</h1>
+    <span class="zsc_subright"></span>
+  </header>
+
+  <p class="zsc_addr_tip">点击“使用该地址”会将其设为默认收货地址；从订单确认页进入时选择后自动返回。</p>
+
+  <div id="zsc_addr_list" aria-label="收货地址列表"></div>
+
+  <button class="zsc_addr_add" id="zsc_addr_add" type="button">+ 新增收货地址</button>
+
+  <form class="zsc_addr_form" id="zsc_addr_form" style="display:none">
+    <h3>新增收货地址</h3>
+    <input class="zsc_addr_input" id="zsc_addr_name" type="text" maxlength="20" placeholder="收货人姓名">
+    <input class="zsc_addr_input" id="zsc_addr_phone" type="tel" maxlength="11" placeholder="手机号">
+    <input class="zsc_addr_input" id="zsc_addr_region" type="text" placeholder="省 / 市 / 区">
+    <input class="zsc_addr_input" id="zsc_addr_detail" type="text" placeholder="详细地址（街道、门牌号、楼层房间号）">
+    <button class="zsc_addr_submit" type="submit">保存地址</button>
+  </form>
+
+  <footer class="zsc_footer">
+    <div class="zsc_footer_links">
+      <a href="index.html">首页</a>
+      <a href="category.html">分类</a>
+      <a href="list.html">商品列表</a>
+      <a href="cart.html">购物车</a>
+      <a href="order.html">订单确认</a>
+      <a href="orders.html">我的订单</a>
+      <a href="profile.html">个人中心</a>
+    </div>
+    <p>京东移动端模仿 · 高级网页设计I 三级项目</p>
+    <p>邹思成 23001010601</p>
+  </footer>
+
+</div>
+
+<script src="js/zsc_data.js"></script>
+<script src="js/zsc_main.js"></script>
+<script src="js/zsc_pages.js"></script>
+</body>
+</html>

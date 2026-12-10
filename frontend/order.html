@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<!--
+  姓名：邹思成 | 学号：23001010601 |
+  时间：2026-12-10 | 大模型：DeepSeek-V4.1-Flash
+  说明：京东移动端模仿——订单确认页（收货地址、商品清单、配送与支付方式、提交订单）
+-->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="description" content="京东移动端模仿——订单确认页">
+  <title>京东商城 - 确认订单</title>
+  <link rel="stylesheet" href="fonts/iconfont.css">
+  <link rel="stylesheet" href="css/zsc_main.css">
+  <link rel="stylesheet" href="css/zsc_pages.css">
+</head>
+<body data-page="order">
+<div class="zsc_page zsc_page_order">
+
+  <header class="zsc_subheader">
+    <a class="zsc_back" href="cart.html" aria-label="返回购物车">‹</a>
+    <h1 class="zsc_subtitle">确认订单</h1>
+    <a class="zsc_subright" href="orders.html">我的订单</a>
+  </header>
+
+  <div id="zsc_order_empty" style="display:none">
+    <div class="zsc_cart_tip">
+      没有待结算的商品<br>
+      <span style="font-size:11px;color:#85858b">先去挑选心仪的商品吧</span>
+      <div class="zsc_cart_btns">
+        <a class="zsc_ghost" href="cart.html">返回购物车</a>
+        <a class="zsc_solid" href="index.html">去逛逛</a>
+      </div>
+    </div>
+  </div>
+
+  <div id="zsc_order_main">
+    <a class="zsc_checkout_addr" id="zsc_order_addr" href="address.html?from=order"></a>
+
+    <div class="zsc_checkout_goods" id="zsc_order_items"></div>
+
+    <div class="zsc_checkout_rows">
+      <div class="zsc_checkout_row">
+        <span class="zsc_label">配送方式</span>
+        <span class="zsc_value">京东快递 · 次日达</span>
+      </div>
+      <div class="zsc_checkout_row">
+        <span class="zsc_label">优惠券</span>
+        <span class="zsc_value" style="color:#ff6a5f">满 99 减 10 ›</span>
+      </div>
+      <div class="zsc_checkout_row">
+        <span class="zsc_label">支付方式</span>
+        <div class="zsc_pay_ways">
+          <button class="zsc_pay_way zsc_active" type="button" data-pay="在线支付">在线支付</button>
+          <button class="zsc_pay_way" type="button" data-pay="京东白条">京东白条</button>
+          <button class="zsc_pay_way" type="button" data-pay="货到付款">货到付款</button>
+        </div>
+      </div>
+      <div class="zsc_checkout_row">
+        <span class="zsc_label">发票</span>
+        <span class="zsc_value">电子普通发票</span>
+      </div>
+    </div>
+
+    <footer class="zsc_footer">
+      <div class="zsc_footer_links">
+        <a href="index.html">首页</a>
+        <a href="category.html">分类</a>
+        <a href="list.html">商品列表</a>
+        <a href="cart.html">购物车</a>
+        <a href="orders.html">我的订单</a>
+        <a href="address.html">收货地址</a>
+        <a href="profile.html">个人中心</a>
+      </div>
+      <p>京东移动端模仿 · 高级网页设计I 三级项目</p>
+      <p>邹思成 23001010601</p>
+    </footer>
+  </div>
+
+  <div class="zsc_order_bar" id="zsc_order_bar">
+    <div class="zsc_cart_total">
+      合计：<b>¥<span id="zsc_order_total">0</span></b>
+      <div style="font-size:10px;color:#85858b">共 <span id="zsc_order_count">0</span> 件</div>
+    </div>
+    <button class="zsc_order_submit" id="zsc_order_submit" type="button">提交订单</button>
+  </div>
+
+</div>
+
+<script src="js/zsc_data.js"></script>
+<script src="js/zsc_main.js"></script>
+<script src="js/zsc_pages.js"></script>
+</body>
+</html>
