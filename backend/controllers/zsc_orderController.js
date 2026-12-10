@@ -32,14 +32,15 @@ async function zsc_orderCreate(zsc_req, zsc_res) {
     const zsc_product = await zsc_model.zsc_getProduct(Number(zsc_item.productId));
     if (!zsc_product) { zsc_utils.zsc_fail(zsc_res, '商品不存在：' + zsc_item.productId, 404); return; }
     const zsc_qty = Math.max(1, Number(zsc_item.qty) || 1);
+    const zsc_unitPrice = Number(zsc_product.zsc_flash ? zsc_product.zsc_flash_price : zsc_product.zsc_price);
     zsc_items.push({
       zsc_product_id: zsc_product.zsc_id,
       zsc_name: zsc_product.zsc_name,
-      zsc_price: Number(zsc_product.zsc_price),
+      zsc_price: zsc_unitPrice,
       zsc_img: zsc_product.zsc_img,
       zsc_qty: zsc_qty
     });
-    zsc_total += Number(zsc_product.zsc_price) * zsc_qty;
+    zsc_total += zsc_unitPrice * zsc_qty;
   }
 
   const zsc_no = zsc_orderNo();
