@@ -423,3 +423,153 @@
 ```json
 { "code": 1, "msg": "API Key 或模型配置无效，请检查 backend/.env", "data": null }
 ```
+
+## 2026-12-10 11:44 新增后台管理接口
+
+### 24. 仪表盘数据
+
+- 路径：`/api/admin/dashboard`
+- 方法：`GET`
+- 响应示例：
+
+```json
+{
+  "code": 0,
+  "msg": "success",
+  "data": {
+    "zsc_counts": {
+      "zsc_products": 10,
+      "zsc_categories": 8,
+      "zsc_users": 8,
+      "zsc_orders": 8,
+      "zsc_sales": "605082.00",
+      "zsc_low_stock": 0
+    },
+    "zsc_trend": [{ "zsc_date": "12-04", "zsc_orders": 1, "zsc_amount": 11999 }],
+    "zsc_category_dist": [{ "zsc_name": "digital", "zsc_count": 5 }],
+    "zsc_status_dist": [{ "zsc_name": "待发货", "zsc_count": 4 }],
+    "zsc_recent_orders": [{ "zsc_no": "ZSC20261204001", "zsc_total": "11999.00", "zsc_status": "待发货", "zsc_create_time": "2026-12-04 10:00" }]
+  }
+}
+```
+
+### 25. 后台商品列表
+
+- 路径：`/api/admin/product/list`
+- 方法：`GET`
+- 请求参数：`kw`（名称/标签）、`category`（分类标识）、`page`、`size`（默认 8，最大 50）
+- 响应示例：
+
+```json
+{
+  "code": 0,
+  "msg": "success",
+  "data": {
+    "zsc_list": [{ "zsc_id": 1, "zsc_name": "CyberDog 2 仿生四足机器狗", "zsc_price": "12999.00", "zsc_stock": 80, "zsc_category": "digital" }],
+    "zsc_total": 10,
+    "zsc_page": 1,
+    "zsc_size": 8
+  }
+}
+```
+
+### 26. 新增 / 编辑商品
+
+- 路径：`/api/admin/product/save`
+- 方法：`POST`
+- 请求体：
+
+```json
+{
+  "zsc_id": 0,
+  "zsc_name": "后台测试商品",
+  "zsc_price": 9.9,
+  "zsc_origin_price": 19.9,
+  "zsc_img": "images/products/p_robot.jpg",
+  "zsc_tags": "自营",
+  "zsc_sales": "0",
+  "zsc_sales_num": 0,
+  "zsc_category": "digital",
+  "zsc_flash": 0,
+  "zsc_flash_price": 0,
+  "zsc_stock": 5,
+  "zsc_desc": "商品描述"
+}
+```
+
+- 说明：`zsc_id` 为 0 时新增，大于 0 时编辑。
+- 响应示例：`{ "code": 0, "msg": "商品已新增", "data": { "zsc_id": 11 } }`
+
+### 27. 删除商品
+
+- 路径：`/api/admin/product/delete`
+- 方法：`POST`
+- 请求体：`{ "zsc_id": 11 }`
+- 说明：软删除，将 `zsc_status` 置为 0。
+- 响应示例：`{ "code": 0, "msg": "商品已删除", "data": { "zsc_id": 11 } }`
+
+### 28. 后台分类列表
+
+- 路径：`/api/admin/category/list`
+- 方法：`GET`
+- 响应示例：
+
+```json
+{
+  "code": 0,
+  "msg": "success",
+  "data": [{ "zsc_id": 1, "zsc_key": "digital", "zsc_name": "手机数码", "zsc_sort": 1, "zsc_product_count": 5 }]
+}
+```
+
+### 29. 新增 / 编辑分类
+
+- 路径：`/api/admin/category/save`
+- 方法：`POST`
+- 请求体：`{ "zsc_id": 0, "zsc_key": "testcat", "zsc_name": "测试分类", "zsc_sort": 99 }`
+- 说明：`zsc_key` 仅允许 2–30 位小写字母、数字或下划线；重复时返回错误。
+- 响应示例：`{ "code": 0, "msg": "分类已新增", "data": { "zsc_id": 9 } }`
+
+### 30. 删除分类
+
+- 路径：`/api/admin/category/delete`
+- 方法：`POST`
+- 请求体：`{ "zsc_id": 9 }`
+- 说明：分类下仍有商品时拒绝删除，返回 `该分类下仍有商品，不能删除`。
+- 响应示例：`{ "code": 0, "msg": "分类已删除", "data": { "zsc_id": 9 } }`
+
+### 31. 后台用户列表
+
+- 路径：`/api/admin/user/list`
+- 方法：`GET`
+- 请求参数：`kw`（手机号/昵称）、`page`、`size`
+- 响应示例：
+
+```json
+{
+  "code": 0,
+  "msg": "success",
+  "data": {
+    "zsc_list": [{ "zsc_id": 1, "zsc_phone": "13800138000", "zsc_nickname": "京东用户8000", "zsc_create_time": "2026-12-01" }],
+    "zsc_total": 8,
+    "zsc_page": 1,
+    "zsc_size": 8
+  }
+}
+```
+
+### 32. 新增 / 编辑用户
+
+- 路径：`/api/admin/user/save`
+- 方法：`POST`
+- 请求体：`{ "zsc_id": 0, "zsc_phone": "13900000001", "zsc_nickname": "测试用户", "zsc_password": "123456" }`
+- 说明：新增时密码至少 6 位；编辑时密码留空表示不修改。
+- 响应示例：`{ "code": 0, "msg": "用户已新增", "data": { "zsc_id": 9 } }`
+
+### 33. 删除用户
+
+- 路径：`/api/admin/user/delete`
+- 方法：`POST`
+- 请求体：`{ "zsc_id": 9 }`
+- 说明：同时清理该用户的购物车与收货地址。
+- 响应示例：`{ "code": 0, "msg": "用户已删除", "data": { "zsc_id": 9 } }`

@@ -208,6 +208,176 @@ async function zsc_removeCart(zsc_userId, zsc_ids) {
   return zsc_result.affectedRows;
 }
 
+/* ---------- 后台管理 ---------- */
+async function zsc_adminStats() {
+  const zsc_counts = await zsc_query(
+    'SELECT ' +
+    '(SELECT COUNT(*) FROM zsc_product WHERE zsc_status = 1) AS zsc_products, ' +
+    '(SELECT COUNT(*) FROM zsc_category) AS zsc_categories, ' +
+    '(SELECT COUNT(*) FROM zsc_user) AS zsc_users, ' +
+    '(SELECT COUNT(*) FROM zsc_order) AS zsc_orders, ' +
+    '(SELECT IFNULL(SUM(zsc_total), 0) FROM zsc_order) AS zsc_sales, ' +
+    '(SELECT COUNT(*) FROM zsc_product WHERE zsc_status = 1 AND zsc_stock < 20) AS zsc_low_stock'
+  );
+  const zsc_trendRaw = await zsc_query(
+    "SELECT DATE_FORMAT(zsc_create_time, '%m-%d') AS zsc_date, COUNT(*) AS zsc_orders, IFNULL(SUM(zsc_total), 0) AS zsc_amount " +
+    'FROM zsc_order WHERE zsc_create_time >= DATE_SUB(CURDATE(), INTERVAL 6 DAY) ' +
+    'GROUP BY DATE_FORMAT(zsc_create_time, \'%m-%d\') ORDER BY zsc_date'
+  );
+  const zsc_trend = [];
+  const zsc_now = new Date();
+  for (let zsc_i = 6; zsc_i >= 0; zsc_i--) {
+    const zsc_d = new Date(zsc_now.getFullYear(), zsc_now.getMonth(), zsc_now.getDate() - zsc_i);
+    const zsc_label = String(zsc_d.getMonth() + 1).padStart(2, '0') + '-' + String(zsc_d.getDate()).padStart(2, '0');
+    const zsc_hit = zsc_trendRaw.filter(function (zsc_x) { return zsc_x.zsc_date === zsc_label; })[0];
+    zsc_trend.push({
+      zsc_date: zsc_label,
+      zsc_orders: zsc_hit ? Number(zsc_hit.zsc_orders) : 0,
+      zsc_amount: zsc_hit ? Number(zsc_hit.zsc_amount) : 0
+    });
+  }
+  const zsc_categoryDist = await zsc_query(
+    'SELECT zsc_category AS zsc_name, COUNT(*) AS zsc_count FROM zsc_product WHERE zsc_status = 1 GROUP BY zsc_category ORDER BY zsc_count DESC'
+  );
+  const zsc_statusDist = await zsc_query('SELECT zsc_status AS zsc_name, COUNT(*) AS zsc_count FROM zsc_order GROUP BY zsc_status');
+  const zsc_recent = await zsc_query(
+    "SELECT zsc_no, zsc_total, zsc_status, DATE_FORMAT(zsc_create_time, '%Y-%m-%d %H:%i') AS zsc_create_time " +
+    'FROM zsc_order ORDER BY zsc_id DESC LIMIT 5'
+  );
+  return {
+    zsc_counts: zsc_counts[0],
+    zsc_trend: zsc_trend,
+    zsc_category_dist: zsc_categoryDist,
+    zsc_status_dist: zsc_statusDist,
+    zsc_recent_orders: zsc_recent
+  };
+}
+
+async function zsc_adminProductList(zsc_filter) {
+  let zsc_where = 'WHERE zsc_status = 1';
+  const zsc_params = [];
+  if (zsc_filter.kw) {
+    zsc_where += ' AND (zsc_name LIKE ? OR zsc_tags LIKE ?)';
+    zsc_params.push('%' + zsc_filter.kw + '%', '%' + zsc_filter.kw + '%');
+  }
+  if (zsc_filter.category) {
+    zsc_where += ' AND zsc_category = ?';
+    zsc_params.push(zsc_filter.category);
+  }
+  const zsc_totalRows = await zsc_query('SELECT COUNT(*) AS zsc_total FROM zsc_product ' + zsc_where, zsc_params);
+  const zsc_size = Math.min(50, Math.max(1, Number(zsc_filter.size) || 8));
+  const zsc_page = Math.max(1, Number(zsc_filter.page) || 1);
+  const zsc_list = await zsc_query(
+    'SELECT zsc_id, zsc_name, zsc_price, zsc_origin_price, zsc_img, zsc_tags, zsc_category, zsc_stock, zsc_flash, zsc_flash_price, ' +
+    'zsc_sales, zsc_sales_num, zsc_desc, ' +
+    "DATE_FORMAT(zsc_create_time, '%Y-%m-%d') AS zsc_create_time FROM zsc_product " + zsc_where +
+    ' ORDER BY zsc_id DESC LIMIT ' + zsc_size + ' OFFSET ' + ((zsc_page - 1) * zsc_size),
+    zsc_params
+  );
+  return { zsc_list: zsc_list, zsc_total: zsc_totalRows[0].zsc_total, zsc_page: zsc_page, zsc_size: zsc_size };
+}
+
+async function zsc_adminProductSave(zsc_data) {
+  const zsc_values = [
+    zsc_data.zsc_name, zsc_data.zsc_price, zsc_data.zsc_origin_price, zsc_data.zsc_img,
+    zsc_data.zsc_tags, zsc_data.zsc_sales || '0', zsc_data.zsc_sales_num || 0, zsc_data.zsc_category,
+    zsc_data.zsc_flash ? 1 : 0, zsc_data.zsc_flash ? zsc_data.zsc_flash_price : null,
+    zsc_data.zsc_stock, zsc_data.zsc_desc || ''
+  ];
+  if (zsc_data.zsc_id) {
+    await zsc_query(
+      'UPDATE zsc_product SET zsc_name = ?, zsc_price = ?, zsc_origin_price = ?, zsc_img = ?, zsc_tags = ?, ' +
+      'zsc_sales = ?, zsc_sales_num = ?, zsc_category = ?, zsc_flash = ?, zsc_flash_price = ?, zsc_stock = ?, zsc_desc = ? ' +
+      'WHERE zsc_id = ?',
+      zsc_values.concat([zsc_data.zsc_id])
+    );
+    return zsc_data.zsc_id;
+  }
+  const zsc_result = await zsc_query(
+    'INSERT INTO zsc_product (zsc_name, zsc_price, zsc_origin_price, zsc_img, zsc_tags, zsc_sales, zsc_sales_num, ' +
+    'zsc_category, zsc_flash, zsc_flash_price, zsc_stock, zsc_desc) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+    zsc_values
+  );
+  return zsc_result.insertId;
+}
+
+async function zsc_adminProductDelete(zsc_id) {
+  const zsc_result = await zsc_query('UPDATE zsc_product SET zsc_status = 0 WHERE zsc_id = ?', [zsc_id]);
+  return zsc_result.affectedRows;
+}
+
+async function zsc_adminCategoryList() {
+  return zsc_query(
+    'SELECT c.zsc_id, c.zsc_key, c.zsc_name, c.zsc_sort, ' +
+    '(SELECT COUNT(*) FROM zsc_product p WHERE p.zsc_category = c.zsc_key AND p.zsc_status = 1) AS zsc_product_count ' +
+    'FROM zsc_category c ORDER BY c.zsc_sort, c.zsc_id'
+  );
+}
+
+async function zsc_adminCategorySave(zsc_data) {
+  if (zsc_data.zsc_id) {
+    await zsc_query('UPDATE zsc_category SET zsc_key = ?, zsc_name = ?, zsc_sort = ? WHERE zsc_id = ?',
+      [zsc_data.zsc_key, zsc_data.zsc_name, zsc_data.zsc_sort || 0, zsc_data.zsc_id]);
+    return zsc_data.zsc_id;
+  }
+  const zsc_result = await zsc_query('INSERT INTO zsc_category (zsc_key, zsc_name, zsc_sort) VALUES (?, ?, ?)',
+    [zsc_data.zsc_key, zsc_data.zsc_name, zsc_data.zsc_sort || 0]);
+  return zsc_result.insertId;
+}
+
+async function zsc_adminCategoryDelete(zsc_id) {
+  const zsc_rows = await zsc_query('SELECT zsc_key FROM zsc_category WHERE zsc_id = ?', [zsc_id]);
+  if (!zsc_rows.length) return -1;
+  const zsc_used = await zsc_query('SELECT COUNT(*) AS zsc_total FROM zsc_product WHERE zsc_category = ? AND zsc_status = 1', [zsc_rows[0].zsc_key]);
+  if (zsc_used[0].zsc_total > 0) return -2;
+  await zsc_query('DELETE FROM zsc_category_child WHERE zsc_category_id = ?', [zsc_id]);
+  const zsc_result = await zsc_query('DELETE FROM zsc_category WHERE zsc_id = ?', [zsc_id]);
+  return zsc_result.affectedRows;
+}
+
+async function zsc_adminUserList(zsc_filter) {
+  let zsc_where = 'WHERE 1 = 1';
+  const zsc_params = [];
+  if (zsc_filter.kw) {
+    zsc_where += ' AND (zsc_phone LIKE ? OR zsc_nickname LIKE ?)';
+    zsc_params.push('%' + zsc_filter.kw + '%', '%' + zsc_filter.kw + '%');
+  }
+  const zsc_totalRows = await zsc_query('SELECT COUNT(*) AS zsc_total FROM zsc_user ' + zsc_where, zsc_params);
+  const zsc_size = Math.min(50, Math.max(1, Number(zsc_filter.size) || 8));
+  const zsc_page = Math.max(1, Number(zsc_filter.page) || 1);
+  const zsc_list = await zsc_query(
+    "SELECT zsc_id, zsc_phone, zsc_nickname, DATE_FORMAT(zsc_create_time, '%Y-%m-%d') AS zsc_create_time " +
+    'FROM zsc_user ' + zsc_where + ' ORDER BY zsc_id DESC LIMIT ' + zsc_size + ' OFFSET ' + ((zsc_page - 1) * zsc_size),
+    zsc_params
+  );
+  return { zsc_list: zsc_list, zsc_total: zsc_totalRows[0].zsc_total, zsc_page: zsc_page, zsc_size: zsc_size };
+}
+
+async function zsc_adminUserSave(zsc_data) {
+  if (zsc_data.zsc_id) {
+    if (zsc_data.zsc_password) {
+      await zsc_query('UPDATE zsc_user SET zsc_phone = ?, zsc_nickname = ?, zsc_password = ? WHERE zsc_id = ?',
+        [zsc_data.zsc_phone, zsc_data.zsc_nickname, zsc_data.zsc_password, zsc_data.zsc_id]);
+    } else {
+      await zsc_query('UPDATE zsc_user SET zsc_phone = ?, zsc_nickname = ? WHERE zsc_id = ?',
+        [zsc_data.zsc_phone, zsc_data.zsc_nickname, zsc_data.zsc_id]);
+    }
+    return zsc_data.zsc_id;
+  }
+  const zsc_result = await zsc_query(
+    'INSERT INTO zsc_user (zsc_phone, zsc_password, zsc_nickname, zsc_avatar) VALUES (?, ?, ?, ?)',
+    [zsc_data.zsc_phone, zsc_data.zsc_password, zsc_data.zsc_nickname, 'images/products/p_robot.jpg']
+  );
+  return zsc_result.insertId;
+}
+
+async function zsc_adminUserDelete(zsc_id) {
+  await zsc_query('DELETE FROM zsc_cart WHERE zsc_user_id = ?', [zsc_id]);
+  await zsc_query('DELETE FROM zsc_address WHERE zsc_user_id = ?', [zsc_id]);
+  const zsc_result = await zsc_query('DELETE FROM zsc_user WHERE zsc_id = ?', [zsc_id]);
+  return zsc_result.affectedRows;
+}
+
 module.exports = {
   zsc_getBanners,
   zsc_getQuicks,
@@ -228,5 +398,15 @@ module.exports = {
   zsc_getCart,
   zsc_addCart,
   zsc_updateCart,
-  zsc_removeCart
+  zsc_removeCart,
+  zsc_adminStats,
+  zsc_adminProductList,
+  zsc_adminProductSave,
+  zsc_adminProductDelete,
+  zsc_adminCategoryList,
+  zsc_adminCategorySave,
+  zsc_adminCategoryDelete,
+  zsc_adminUserList,
+  zsc_adminUserSave,
+  zsc_adminUserDelete
 };
