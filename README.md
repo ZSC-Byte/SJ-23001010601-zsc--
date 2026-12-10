@@ -36,9 +36,17 @@
 | 个人中心 | profile.html | 用户信息、资产、订单入口、退出登录 |
 | 设置 | settings.html | 账号信息、深色模式、退出登录 |
 | AI 导购 | ai.html | 硅基流动大模型对话、推荐问题、购物建议 |
-| 后台管理 | admin.html | 管理员登录、仪表盘、商品/分类/用户/订单管理、图片上传 |
+| 后台管理 | admin.html | 管理员登录、仪表盘、商品/分类/用户/订单管理（含新增订单）、图片上传 |
 
 ## 本地运行
+
+### 方式一：一键启动（Windows）
+
+双击项目根目录的 `zsc_start.bat`：脚本会自动安装依赖、检查 `backend/.env`（不存在时由 `.env.example` 生成并打开编辑）、启动服务并打开浏览器。
+
+首次建库可执行 `zsc_start.bat init`，脚本会在启动前运行 `npm run init-db` 重建表与测试数据。
+
+### 方式二：手动启动
 
 ```bash
 # 1. 安装后端依赖
@@ -69,7 +77,9 @@ http://localhost:8601/
 SJ-23001010601-zsc/
 ├── frontend/        前台页面与静态资源
 ├── backend/         Express 接口、数据库脚本与文档
+├── submit/          按附录 B 命名的提交文档副本
 ├── agents.md        项目开发规则
+├── zsc_start.bat    一键启动脚本
 └── README.md
 ```
 
