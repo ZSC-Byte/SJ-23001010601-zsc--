@@ -287,3 +287,65 @@
 ```json
 { "code": 0, "msg": "订单已取消", "data": { "zsc_no": "ZSC20261204002" } }
 ```
+
+## 2026-12-10 11:28 新增购物车接口
+
+### 17. 购物车列表
+
+- 路径：`/api/cart/list`
+- 方法：`GET`
+- 请求参数：`userId`（query，必填）
+- 响应示例：
+
+```json
+{
+  "code": 0,
+  "msg": "success",
+  "data": [
+    {
+      "zsc_cart_id": 1,
+      "zsc_id": 1,
+      "zsc_qty": 1,
+      "zsc_name": "CyberDog 2 仿生四足机器狗 智能跟随 开发者版",
+      "zsc_price": "11999.00",
+      "zsc_img": "images/products/p_robot.jpg"
+    }
+  ]
+}
+```
+
+### 18. 加入购物车
+
+- 路径：`/api/cart/add`
+- 方法：`POST`
+- 请求体：`{ "userId": 1, "productId": 9, "qty": 2 }`
+- 说明：同一商品重复加购时累加数量。
+- 响应示例：
+
+```json
+{ "code": 0, "msg": "已加入购物车", "data": { "zsc_id": 10, "zsc_product_id": 9, "zsc_qty": 2 } }
+```
+
+### 19. 修改购物车数量
+
+- 路径：`/api/cart/update`
+- 方法：`POST`
+- 请求体：`{ "userId": 1, "id": 10, "qty": 3 }`
+- 说明：`id` 为购物车记录 id（`zsc_cart_id`），数量范围 1–99。
+- 响应示例：
+
+```json
+{ "code": 0, "msg": "数量已更新", "data": { "zsc_id": 10, "zsc_qty": 3 } }
+```
+
+### 20. 移除购物车商品
+
+- 路径：`/api/cart/remove`
+- 方法：`POST`
+- 请求体：`{ "userId": 1, "ids": [10] }`
+- 说明：支持批量移除，`ids` 为购物车记录 id 数组。
+- 响应示例：
+
+```json
+{ "code": 0, "msg": "商品已移除", "data": { "zsc_count": 1 } }
+```

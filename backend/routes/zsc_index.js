@@ -10,6 +10,7 @@ const zsc_home = require('../controllers/zsc_homeController');
 const zsc_product = require('../controllers/zsc_productController');
 const zsc_user = require('../controllers/zsc_userController');
 const zsc_order = require('../controllers/zsc_orderController');
+const zsc_cart = require('../controllers/zsc_cartController');
 const zsc_utils = require('../utils/zsc_utils');
 const zsc_async = zsc_utils.zsc_async;
 
@@ -38,5 +39,10 @@ zsc_router.post('/order/create', zsc_async(zsc_order.zsc_orderCreate));
 zsc_router.get('/order/list', zsc_async(zsc_order.zsc_orderList));
 zsc_router.post('/order/status', zsc_async(zsc_order.zsc_orderStatus));
 zsc_router.post('/order/cancel', zsc_async(zsc_order.zsc_orderCancel));
+
+zsc_router.get('/cart/list', zsc_async(zsc_cart.zsc_cartList));
+zsc_router.post('/cart/add', zsc_async(zsc_cart.zsc_cartAdd));
+zsc_router.post('/cart/update', zsc_async(zsc_cart.zsc_cartUpdate));
+zsc_router.post('/cart/remove', zsc_async(zsc_cart.zsc_cartRemove));
 
 module.exports = zsc_router;

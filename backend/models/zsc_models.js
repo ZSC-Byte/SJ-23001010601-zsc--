@@ -173,6 +173,41 @@ async function zsc_cancelOrder(zsc_no, zsc_userId) {
   }
 }
 
+async function zsc_getCart(zsc_userId) {
+  return zsc_query(
+    'SELECT c.zsc_id AS zsc_cart_id, c.zsc_product_id AS zsc_id, c.zsc_qty, p.zsc_name, ' +
+    'IF(p.zsc_flash = 1, p.zsc_flash_price, p.zsc_price) AS zsc_price, p.zsc_img ' +
+    'FROM zsc_cart c JOIN zsc_product p ON p.zsc_id = c.zsc_product_id ' +
+    'WHERE c.zsc_user_id = ? ORDER BY c.zsc_id DESC',
+    [zsc_userId]
+  );
+}
+
+async function zsc_addCart(zsc_userId, zsc_productId, zsc_qty) {
+  const zsc_rows = await zsc_query('SELECT zsc_id, zsc_qty FROM zsc_cart WHERE zsc_user_id = ? AND zsc_product_id = ?', [zsc_userId, zsc_productId]);
+  if (zsc_rows.length) {
+    const zsc_id = zsc_rows[0].zsc_id;
+    await zsc_query('UPDATE zsc_cart SET zsc_qty = zsc_qty + ? WHERE zsc_id = ?', [zsc_qty, zsc_id]);
+    return zsc_id;
+  }
+  const zsc_result = await zsc_query('INSERT INTO zsc_cart (zsc_user_id, zsc_product_id, zsc_qty) VALUES (?, ?, ?)', [zsc_userId, zsc_productId, zsc_qty]);
+  return zsc_result.insertId;
+}
+
+async function zsc_updateCart(zsc_userId, zsc_id, zsc_qty) {
+  const zsc_result = await zsc_query('UPDATE zsc_cart SET zsc_qty = ? WHERE zsc_id = ? AND zsc_user_id = ?', [zsc_qty, zsc_id, zsc_userId]);
+  return zsc_result.affectedRows;
+}
+
+async function zsc_removeCart(zsc_userId, zsc_ids) {
+  if (!zsc_ids.length) return 0;
+  const zsc_result = await zsc_query(
+    'DELETE FROM zsc_cart WHERE zsc_user_id = ? AND zsc_id IN (' + zsc_ids.map(function () { return '?'; }).join(',') + ')',
+    [zsc_userId].concat(zsc_ids)
+  );
+  return zsc_result.affectedRows;
+}
+
 module.exports = {
   zsc_getBanners,
   zsc_getQuicks,
@@ -189,5 +224,9 @@ module.exports = {
   zsc_createOrder,
   zsc_getOrders,
   zsc_updateOrderStatus,
-  zsc_cancelOrder
+  zsc_cancelOrder,
+  zsc_getCart,
+  zsc_addCart,
+  zsc_updateCart,
+  zsc_removeCart
 };
