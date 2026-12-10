@@ -234,3 +234,31 @@ INSERT INTO zsc_order_item (zsc_order_id, zsc_product_id, zsc_name, zsc_price, z
 INSERT INTO zsc_cart (zsc_user_id, zsc_product_id, zsc_qty) VALUES
 (1, 1, 1), (1, 2, 2), (1, 3, 1), (1, 4, 1), (1, 5, 1), (1, 6, 2), (1, 7, 1), (1, 8, 1);
 ```
+
+## 2026-12-10 11:58 新增管理员表
+
+- 说明：后台管理员登录使用 `zsc_admin` 表，密码保存为 SHA-256；演示密码统一为 `admin123`。
+
+```sql
+DROP TABLE IF EXISTS zsc_admin;
+
+CREATE TABLE zsc_admin (
+  zsc_id INT PRIMARY KEY AUTO_INCREMENT,
+  zsc_username VARCHAR(30) NOT NULL UNIQUE,
+  zsc_password CHAR(64) NOT NULL,
+  zsc_name VARCHAR(40) NOT NULL,
+  zsc_role VARCHAR(30) NOT NULL,
+  zsc_status TINYINT NOT NULL DEFAULT 1,
+  zsc_create_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+INSERT INTO zsc_admin (zsc_username, zsc_password, zsc_name, zsc_role) VALUES
+('admin', SHA2('admin123', 256), '邹思成', '超级管理员'),
+('product_admin', SHA2('admin123', 256), '商品运营', '商品管理员'),
+('order_admin', SHA2('admin123', 256), '订单运营', '订单管理员'),
+('user_admin', SHA2('admin123', 256), '用户运营', '用户管理员'),
+('ops_admin', SHA2('admin123', 256), '活动运营', '运营管理员'),
+('finance_admin', SHA2('admin123', 256), '财务专员', '财务管理员'),
+('service_admin', SHA2('admin123', 256), '客服主管', '客服管理员'),
+('audit_admin', SHA2('admin123', 256), '审计专员', '审计管理员');
+```

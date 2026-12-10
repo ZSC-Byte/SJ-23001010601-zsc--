@@ -11,6 +11,7 @@ SET FOREIGN_KEY_CHECKS = 0;
 DROP TABLE IF EXISTS zsc_order_item;
 DROP TABLE IF EXISTS zsc_order;
 DROP TABLE IF EXISTS zsc_cart;
+DROP TABLE IF EXISTS zsc_admin;
 DROP TABLE IF EXISTS zsc_address;
 DROP TABLE IF EXISTS zsc_user;
 DROP TABLE IF EXISTS zsc_product;
@@ -128,6 +129,16 @@ CREATE TABLE zsc_cart (
   KEY zsc_idx_user (zsc_user_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
+CREATE TABLE zsc_admin (
+  zsc_id INT PRIMARY KEY AUTO_INCREMENT,
+  zsc_username VARCHAR(30) NOT NULL UNIQUE,
+  zsc_password CHAR(64) NOT NULL,
+  zsc_name VARCHAR(40) NOT NULL,
+  zsc_role VARCHAR(30) NOT NULL,
+  zsc_status TINYINT NOT NULL DEFAULT 1,
+  zsc_create_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
 INSERT INTO zsc_banner (zsc_title, zsc_sub, zsc_style, zsc_tip, zsc_sort) VALUES
 ('京东数码狂欢盛典', '爆款直降 满 300 减 50', 'linear-gradient(135deg, #ff512f 0%, #dd2476 100%)', '立即抢购', 1),
 ('AI 装备馆', '机器狗 / 算力服务器 新品首发', 'linear-gradient(135deg, #1e3c72 0%, #2a5298 60%, #4b79cf 100%)', '查看新品', 2),
@@ -239,3 +250,13 @@ INSERT INTO zsc_cart (zsc_user_id, zsc_product_id, zsc_qty) VALUES
 (1, 6, 2),
 (1, 7, 1),
 (1, 8, 1);
+
+INSERT INTO zsc_admin (zsc_username, zsc_password, zsc_name, zsc_role) VALUES
+('admin', SHA2('admin123', 256), '邹思成', '超级管理员'),
+('product_admin', SHA2('admin123', 256), '商品运营', '商品管理员'),
+('order_admin', SHA2('admin123', 256), '订单运营', '订单管理员'),
+('user_admin', SHA2('admin123', 256), '用户运营', '用户管理员'),
+('ops_admin', SHA2('admin123', 256), '活动运营', '运营管理员'),
+('finance_admin', SHA2('admin123', 256), '财务专员', '财务管理员'),
+('service_admin', SHA2('admin123', 256), '客服主管', '客服管理员'),
+('audit_admin', SHA2('admin123', 256), '审计专员', '审计管理员');

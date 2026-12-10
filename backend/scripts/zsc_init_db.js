@@ -24,7 +24,7 @@ require('dotenv').config({ path: zsc_path.join(__dirname, '..', '.env') });
   console.log('[数据库] 建库建表与测试数据执行完成');
 
   const zsc_dbName = process.env.DB_NAME || 'zsc_sj_db';
-  const zsc_tables = ['zsc_banner', 'zsc_quick', 'zsc_category', 'zsc_category_child', 'zsc_product', 'zsc_user', 'zsc_address', 'zsc_order', 'zsc_order_item', 'zsc_cart'];
+  const zsc_tables = ['zsc_banner', 'zsc_quick', 'zsc_category', 'zsc_category_child', 'zsc_product', 'zsc_user', 'zsc_address', 'zsc_order', 'zsc_order_item', 'zsc_cart', 'zsc_admin'];
   for (const zsc_table of zsc_tables) {
     const [zsc_rows] = await zsc_conn.query('SELECT COUNT(*) AS zsc_count FROM `' + zsc_dbName + '`.`' + zsc_table + '`');
     console.log('[数据库] ' + zsc_table + ' -> ' + zsc_rows[0].zsc_count + ' 条');
