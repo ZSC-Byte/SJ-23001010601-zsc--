@@ -159,7 +159,7 @@ async function zsc_adminUserSave(zsc_req, zsc_res) {
       zsc_id: zsc_id,
       zsc_phone: zsc_phone,
       zsc_nickname: zsc_nickname,
-      zsc_password: zsc_password
+      zsc_password: zsc_password ? zsc_utils.zsc_sha256(zsc_password) : ''
     });
     console.log('[后台] 保存用户：', zsc_savedId, zsc_phone);
     zsc_utils.zsc_ok(zsc_res, { zsc_id: zsc_savedId }, zsc_id ? '用户已更新' : '用户已新增');
